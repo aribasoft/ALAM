@@ -373,4 +373,3 @@ Database backup/restore is defined in `BACKUP_AND_RECOVERY.md`. Key point: `pg_d
 | `TerminalPolicy` | `(node_id, role_id, node_group_id)` | Policy lookup |
 | `TerminalSession` | `(node_id, user_id, policy_id)` | Session lookup |
 | `TerminalSessionEvent` | `(terminal_session_id, occurred_at)` | Event ordering |
-```

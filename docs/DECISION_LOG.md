@@ -150,11 +150,17 @@ Terminal transcripts are security-sensitive. The minimum policy is:
 - Downloadable transcripts require explicit permission.
 - Raw output retention must be configurable and disabled in strict environments.
 
-## D-09 — License
+## D-09 — License and contributor agreement
 
-**Status:** Unresolved; maintainer decision required.
+**Status:** Approved (2026-12-27).
 
-No application code may describe external contributions as licensed until the maintainer adds `LICENSE` and `SECURITY.md`.
+ALAM is released under the Apache License, Version 2.0 ([`LICENSE`](../LICENSE)). External contributions require acceptance of the Contributor License Agreement ([`CLA.md`](../CLA.md)):
+
+- Individual contributors sign Part A.
+- Corporate contributors sign Part B and identify their Covered Contributors.
+- Contributors retain copyright and grant the Project Owner and recipients the copyright and patent licenses needed to distribute their Contributions.
+
+The CLA is separate from `SECURITY.md`; private vulnerability reporting remains tracked under M1-T02 and M7-T09.
 
 ## D-10 — Pending implementation decisions
 

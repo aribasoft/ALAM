@@ -144,7 +144,7 @@ MVP acceptance checklist (Planned):
 | Organization | AribaSoft |
 | Brand | ARIBA |
 | Author | Boni Yeamin |
-| License | **Not yet determined** (`README.md:469`) |
+| License | [Apache License 2.0](../LICENSE); contributions under [CLA.md](../CLA.md) |
 | Current stage | Idea & Architecture Planning (`README.md:454`) |
 
 ---

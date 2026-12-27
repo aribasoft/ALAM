@@ -164,11 +164,11 @@ None of these files exist yet. Creating them is Milestone 1 work (see `DEVELOPME
 
 | Dependency | License (as of audit) | Concern |
 |---|---|---|
-| Django, DRF, Celery, psycopg, ansible-core, ansible-runner | BSD / MIT / GPLv3 (ansible-core) | ansible-core is GPLv3; ALAM invokes it as a separate process/tool — confirm project license compatibility once license is chosen |
+| Django, DRF, Celery, psycopg, ansible-core, ansible-runner | BSD / MIT / GPLv3 (ansible-core) | ansible-core is GPLv3; ALAM invokes it as a separate process/tool under Apache-2.0 — confirm distribution obligations with counsel before release |
 | React, Vite, Tailwind, TypeScript | MIT / Apache-2.0 | Permissive |
 | PostgreSQL | PostgreSQL License | Permissive |
 | Redis | RSALv2 / SSPLv1 (Redis ≥ 7.4) vs BSD (7.2) | **Review**: choose/vet the Redis distribution (e.g., Valkey or Redis 7.2) when pinning at M1 |
 | Nginx | BSD-2-Clause | Permissive |
 | Prometheus / Grafana | Apache-2.0 / AGPL-3.0 (Grafana) | Grafana AGPL is fine for self-hosted internal use; note if distributing |
 
-The project license is still undecided (`README.md:469`). Resolve before distributing.
+The project license is Apache License 2.0 ([`LICENSE`](../LICENSE)). Contributions are accepted under the individual or corporate terms in [`CLA.md`](../CLA.md).

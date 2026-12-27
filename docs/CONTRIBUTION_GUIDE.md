@@ -4,7 +4,7 @@
 >
 > **Maintainer:** ALAM is developed and maintained by **Ariba Soft** ("ARIBA"). Contributions from engineers worldwide are welcome under this guide.
 >
-> **License note:** `README.md` marks the license "To be determined". The maintainer must add a `LICENSE` file before external contributions can be accepted; do not assume a license until then.
+> **License and CLA:** ALAM is licensed under the Apache License, Version 2.0 ([`LICENSE`](../LICENSE)). Before a first Contribution can be merged, the contributor must agree to the Contributor License Agreement ([`CLA.md`](../CLA.md)): an individual signs Part A; a company signs Part B and lists its Covered Contributors. The CLA lets contributors keep copyright while granting the project the rights needed to distribute their work. Ask the maintainer for signing instructions.
 
 ---
 
@@ -14,7 +14,8 @@
 2. Read `PROJECT_OVERVIEW.md`, `SYSTEM_ARCHITECTURE.md`, and the relevant domain doc for the area you want to touch.
 3. Check `DEVELOPMENT_ROADMAP.md` and `DEVELOPMENT_PLAN.md` for the milestone and task (`M<m>-T<n>`) your change belongs to.
 4. Open or claim an issue (or comment on an existing one) before starting non-trivial work to avoid duplicate effort.
-5. Use the OpenCode skills in `.opencode/skills/` for the area you work in (`alam-django-backend`, `alam-react-frontend`, `alam-ansible-automation`, etc.).
+5. Complete the applicable part of the [`CLA.md`](../CLA.md) (Part A as an individual, Part B as a company) and ask the maintainer for signing instructions. A first Contribution cannot be merged until the signed CLA is on file.
+6. Use the OpenCode skills in `.opencode/skills/` for the area you work in (`alam-django-backend`, `alam-react-frontend`, `alam-ansible-automation`, etc.).
 
 ### External and international contributors
 
@@ -41,7 +42,7 @@ Then open a Pull Request from `<your-username>:docs/update-readme` against `arib
 - **Language:** use English for commits, issues, PR descriptions, code comments, and project documentation so maintainers and contributors worldwide can review and search them.
 - **Respectful global collaboration:** review the code, not the person; be patient across time zones and language backgrounds; avoid region-specific assumptions or local absolute paths in shared files.
 - **Attribution:** ALAM is developed and maintained by Ariba Soft. Contributors are credited through git history and release notes; do not claim project affiliation or maintainer status without being added to `CODEOWNERS` or a maintainer list.
-- **License gate:** the maintainer must publish a `LICENSE` file before external contributions can be merged. Until then, coordinate with the maintainer through an issue before starting substantial work.
+- **CLA requirement:** external contributions are accepted under Apache-2.0. Before a first Contribution is merged, sign the applicable part of [`CLA.md`](../CLA.md) and follow the maintainer's signing instructions; corporate contributors sign Part B and identify Covered Contributors.
 - **PR ownership:** maintainers may ask for changes, squash-merge the PR, and edit the final commit message for consistency; contributors keep credit via the squashed commit and release notes.
 
 ## 2. Contribution workflow (summary)

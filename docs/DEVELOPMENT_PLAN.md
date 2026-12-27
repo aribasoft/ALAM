@@ -18,7 +18,7 @@
 | Task | Description | Priority | Est. | Depends |
 |---|---|---|---|---|
 | M1-T01 | Add `.gitignore` (Python, Node, `.env*` except `.env.example`, Ansible artifacts, IDE/OS) | P0 | 0.5h | — |
-| M1-T02 | Maintainer: choose `LICENSE`; add `SECURITY.md` stub and root `CONTRIBUTING.md` pointer | P0 | 1h | — |
+| M1-T02 | Maintainer: add `SECURITY.md` stub and root `CONTRIBUTING.md` pointer (Apache-2.0 `LICENSE` and `CLA.md` are present) | P0 | 1h | — |
 | M1-T03 | Scaffold `backend/` Django project with `config/settings/{base,dev,prod}.py`, env parsing, prod fail-fast validation | P0 | 4h | — |
 | M1-T04 | Custom `User` model (`AUTH_USER_MODEL`) with role field placeholder; first migration | P0 | 3h | M1-T03 |
 | M1-T05 | Structured logging config with secret-redaction filter; `request_id` middleware; error envelope exception handler | P0 | 4h | M1-T03 |
@@ -164,7 +164,7 @@
 | M7-T06 | Performance pass: seed 20 nodes/100 jobs; measure + fix N+1; document worker concurrency | P1 | 6h | M4, M6 |
 | M7-T07 | Docker Compose alternative (optional) in `deployment/docker/` | P2 | 6h | M7-T03 |
 | M7-T08 | Release process + `v0.1.0` tag + release notes; update `CHANGELOG.md` | P0 | 3h | M7-T03 |
-| M7-T09 | Community files: final LICENSE, `SECURITY.md`, root `CONTRIBUTING.md`, CODEOWNERS, PR/issue templates | P0 | 3h | M1-T02 |
+| M7-T09 | Community files: `SECURITY.md`, root `CONTRIBUTING.md`, CODEOWNERS, PR/issue templates (LICENSE and CLA already present) | P0 | 3h | M1-T02 |
 | M7-T10 | Final dependency audit; SECURITY_CHECKLIST sign-off; docs verification sweep (remove/confirm "Not Yet Verified") | P0 | 4h | all M7 |
 | M7-T11 | Create root `run.sh` and modular `scripts/lib/*.sh` installer library | P0 | 8h | M7-T03 |
 | M7-T12 | Implement OS/package/PostgreSQL/Redis/Django migration/frontend/systemd/Nginx phases | P0 | 12h | M7-T11 |

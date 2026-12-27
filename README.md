@@ -208,8 +208,11 @@ Complete, status-labeled documentation lives in [`docs/`](docs/README.md).
 | [`docs/SYSTEM_ARCHITECTURE.md`](docs/SYSTEM_ARCHITECTURE.md) | Target architecture, flows, ADRs |
 | [`docs/DEVELOPMENT_ROADMAP.md`](docs/DEVELOPMENT_ROADMAP.md) | 7 milestones M1–M7 with acceptance criteria |
 | [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md) | Task-level plan with dependency ordering |
+| [`docs/DECISION_LOG.md`](docs/DECISION_LOG.md) | Approved MVP, terminal, metrics, installer, and licensing decisions |
 | [`docs/DEVELOPER_WORKFLOW.md`](docs/DEVELOPER_WORKFLOW.md) | Branch/commit/PR workflow and skill usage |
 | [`docs/CONTRIBUTION_GUIDE.md`](docs/CONTRIBUTION_GUIDE.md) | How to contribute safely |
+| [`LICENSE`](LICENSE) | Apache License, Version 2.0 (project license) |
+| [`CLA.md`](CLA.md) | Contributor License Agreement (individual and corporate) |
 | [`docs/DEVELOPMENT_SETUP.md`](docs/DEVELOPMENT_SETUP.md) | Local dev environment (planned commands) |
 | [`docs/INSTALLATION_GUIDE.md`](docs/INSTALLATION_GUIDE.md) | Target deployment on Ubuntu 24.04 (planned) |
 | [`docs/API_DOCUMENTATION.md`](docs/API_DOCUMENTATION.md) | Proposed `/api/v1/` contract |
@@ -465,7 +468,8 @@ Full details, acceptance criteria, and complexity: [`docs/DEVELOPMENT_ROADMAP.md
 - [ ] Production Nginx/systemd artifacts and deployment runbook
 - [ ] Backup script + timer with restore drill evidence
 - [ ] Performance pass, release `v0.1.0`, rollback verification
-- [ ] Finalize community files (LICENSE, SECURITY.md, templates)
+- [x] Add open-source `LICENSE` (Apache-2.0) and contributor `CLA.md`
+- [ ] Finalize remaining community files (SECURITY.md, templates)
 
 ### M7 additions — Automated installation
 
@@ -524,13 +528,13 @@ The MVP is a complete first-use flow:
 **Status:** Documentation & planning (2026-12-27). No application code exists yet.
 
 **Repository state:**
-- ✅ Present: `README.md`, `docs/` (audit, design, roadmap, process, checklists), `.opencode/skills/` (13 ALAM skills)
+- ✅ Present: `README.md`, `LICENSE`, `CLA.md`, `docs/` (audit, design, roadmap, process, checklists), `.opencode/skills/` (13 ALAM skills)
 - ⬜ Planned: `backend/`, `frontend/`, `ansible/`, `deployment/`, `scripts/`, `tests/`, `.env.example`, CI workflows
 - ⬜ Next step: Milestone 1 — `DEVELOPMENT_PLAN.md` tasks `M1-T01` onward
 
 The project is planned as a modular, extensible platform. Features will be implemented and tested incrementally, with documentation status labels updated only when code and verification exist.
 
-**Contributions:** Engineers worldwide are welcome to contribute to ALAM — see [`docs/CONTRIBUTION_GUIDE.md`](docs/CONTRIBUTION_GUIDE.md) for the fork/PR workflow, standards, and current license gate.
+**Contributions:** Engineers worldwide are welcome to contribute to ALAM — see [`docs/CONTRIBUTION_GUIDE.md`](docs/CONTRIBUTION_GUIDE.md) for the fork/PR workflow, standards, and CLA process.
 
 ## Vision
 
@@ -544,4 +548,4 @@ ARIBA aims to simplify Linux infrastructure management by bringing server admini
 **Brand:** ARIBA  
 **Developed and maintained by:** Ariba Soft  
 **Author:** Boni Yeamin  
-**License:** To be determined (maintainer must add `LICENSE` before external contributions — see `docs/CONTRIBUTION_GUIDE.md`)
+**License:** [Apache License 2.0](LICENSE). Contributions require agreement to the [Contributor License Agreement](CLA.md).

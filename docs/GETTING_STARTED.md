@@ -75,7 +75,7 @@ Then: `DEVELOPMENT_PLAN.md` to see available tasks (starts at M1), and `CONTRIBU
 
 ## 7. How to make your first change
 
-1. Claim a task from `DEVELOPMENT_PLAN.md` (M1 tasks are first) in an issue; confirm the maintainer has created `LICENSE` and basic repo files (M1-T01/T02).
+1. Claim a task from `DEVELOPMENT_PLAN.md` (M1 tasks are first) in an issue, read the [Apache-2.0 license](../LICENSE), and complete the applicable [CLA](../CLA.md) part before a first Contribution is merged; confirm the maintainer has created the remaining repo files (M1-T01/T02).
 2. Follow `DEVELOPER_WORKFLOW.md`: branch → implement with matching OpenCode skill → tests → docs status update → PR with task ID.
 3. If you are an AI assistant: load the relevant skill, read before editing, never fabricate commands/endpoints/verification, don't commit or push unless asked, never expose secrets.
 

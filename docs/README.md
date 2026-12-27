@@ -36,7 +36,7 @@ ALAM is currently at the **Idea & Architecture Planning** stage. The repository 
 | An automation / Linux engineer | `LINUX_SERVER_MANAGEMENT.md` → `ANSIBLE_AUTOMATION.md` → `CONFIGURATION.md` |
 | A DevOps engineer | `INSTALLATION_GUIDE.md` → `RELEASE_AND_DEPLOYMENT.md` → `MONITORING_AND_LOGGING.md` → `BACKUP_AND_RECOVERY.md` |
 | A security reviewer | `SECURITY_ARCHITECTURE.md` → `SECURITY_CHECKLIST.md` → `AUTHENTICATION_AND_RBAC.md` |
-| Planning work | `DEVELOPMENT_ROADMAP.md` → `DEVELOPMENT_PLAN.md` → `CHANGELOG.md` |
+| Planning work | `DEVELOPMENT_ROADMAP.md` → `DEVELOPMENT_PLAN.md` → `DECISION_LOG.md` → `CHANGELOG.md` |
 | Stuck on a problem | `TROUBLESHOOTING.md` |
 
 ---
@@ -95,7 +95,9 @@ ALAM is currently at the **Idea & Architecture Planning** stage. The repository 
 | [`RELEASE_AND_DEPLOYMENT.md`](RELEASE_AND_DEPLOYMENT.md) | Versioning, environments, deployment topology, rollback | Planned |
 | [`CHANGELOG.md`](CHANGELOG.md) | Change history (Keep a Changelog format) | Living document |
 | [`PROJECT_COMPLETION_REPORT.md`](PROJECT_COMPLETION_REPORT.md) | Report for this documentation/skills pass | Factual report |
-| [`DECISION_LOG.md`](DECISION_LOG.md) | Approved MVP, browser-terminal, live-metrics, and automated-installer planning decisions | Planning decisions |
+| [`DECISION_LOG.md`](DECISION_LOG.md) | Approved MVP, browser-terminal, live-metrics, automated-installer, and licensing decisions | Planning decisions |
+| [`../LICENSE`](../LICENSE) | Apache License, Version 2.0 | Adopted |
+| [`../CLA.md`](../CLA.md) | Contributor License Agreement (individual and corporate) | Adopted |
 
 ### 6. Archived / source material
 

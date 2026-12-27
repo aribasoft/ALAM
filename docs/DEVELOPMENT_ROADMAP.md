@@ -77,7 +77,7 @@ None (first milestone).
 
 ### Development tasks
 1. Add `.gitignore` (Python, Node, `.env*` except `.env.example`, Ansible artifacts, IDE/OS).
-2. Decide and add `LICENSE` (maintainer) and `SECURITY.md` stub / contribution pointer.
+2. Add `SECURITY.md` stub and contribution pointer (`LICENSE` and `CLA.md` are already present).
 3. Scaffold `backend/` with `config/settings/{base,dev,prod}.py`, env parsing, logging with redaction filter, `request_id` middleware.
 4. Add `api/` app with `/api/v1/health/`, `/api/v1/health/ready/`, error envelope handler, OpenAPI schema route.
 5. Add `AUTH_USER_MODEL` (custom user with role placeholder) **before** first migration.
@@ -373,7 +373,7 @@ Make ALAM deployable, operable, recoverable, and releasable.
 - Backup script/timer + restore drill executed and recorded; Ops docs validated.
 - Performance pass: query indexes verified, pagination, caching where measured (Redis), worker concurrency documented.
 - Multi-user/multi-server scale validation (e.g., 3 workers, 20 nodes simulated list/100 jobs load test).
-- Finalize LICENSE, SECURITY.md, CONTRIBUTING.md, CODEOWNERS, issue/PR templates.
+- Finalize SECURITY.md, CONTRIBUTING.md, CODEOWNERS, issue/PR templates (LICENSE and CLA are already present).
 
 ### Technical requirements
 - systemd units with `User=`, `ProtectSystem=strict`/`NoNewPrivileges` where compatible, `EnvironmentFile=/etc/alam/alam.env`.
@@ -390,7 +390,7 @@ M2–M6.
 3. Backup script + systemd timer; execute restore drill; record RTO/RPO.
 4. Load/perf test: seed 20 nodes / 100 jobs; measure list endpoints; fix N+1s (assert query counts in tests where useful).
 5. Release checklist + tag `v0.1.0` (or as decided); update CHANGELOG.
-6. Community files: LICENSE (maintainer decision), SECURITY.md, root CONTRIBUTING pointer, CODEOWNERS, templates.
+6. Community files: SECURITY.md, root CONTRIBUTING pointer, CODEOWNERS, templates (LICENSE and CLA already present).
 7. Final security checklist sign-off; dependency audit clean/no high+critical unmitigated.
 8. Update all docs: remove "Not Yet Verified" only where verified; status labels accurate.
 
@@ -424,7 +424,7 @@ Fresh-VM deployment verification; restore drill; rollback test; E2E Playwright s
 1. **M1 → M2 → M3 → M4** sequentially (strict dependencies; core value).
 2. **M5** can start playbook authoring in parallel with late M4 once catalog/schema contracts are frozen, but verification needs M4.
 3. **M6** partially parallel with M5 (health checks) but approval workflow depends on M4 state machine.
-4. **M7** last; community files (LICENSE, SECURITY.md) earlier — recommended immediately at M1.
+4. **M7** last; remaining community files (SECURITY.md, templates) earlier — recommended immediately at M1.
 
 ---
 

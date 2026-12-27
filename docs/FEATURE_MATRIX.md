@@ -290,7 +290,7 @@ Overlaps exist only as **shared consumption**; features are not duplicated acros
 5. **Monitoring data model.** CPU/RAM/disk/uptime dashboard values come from stored snapshots (`NodeSnapshot`) collected by read-only playbooks. Historical trends and alerting are delegated to the optional Prometheus/Grafana stack (M6); no custom time-series schema is defined, and none is invented here.
 6. **M5 naming.** The milestone name "Software Installation Automation" covers playbooks owned by two modules: MOD-3 (`install_*`) and MOD-5 (updates/users/SSH/backup); `system_info`/`disk_report` belong to MOD-1 inventory and are finalized in M5. The milestone is unchanged; `DEVELOPMENT_ROADMAP.md` now shows the module mapping.
 7. **Historical archive.** `docs/idea.md` line references and Phase names are historical; this matrix uses current `README.md` section names and the canonical docs set.
-8. **Repository-only blockers** (unchanged): LICENSE undecided; no `SECURITY.md` channel yet (tracked by M1-T02/M7-T09); no source code or tests.
+8. **Repository-only blockers:** license resolved (Apache-2.0 with individual/corporate CLA); no `SECURITY.md` channel yet (tracked by M1-T02/M7-T09); no source code or tests.
 
 ---
 
