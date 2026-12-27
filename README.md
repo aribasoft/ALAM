@@ -10,6 +10,12 @@
 
 ---
 
+> **Current status: Documentation & planning only.** This repository currently contains documentation and AI skills — **no backend, frontend, Ansible playbooks, deployment files, or tests exist yet**. Everything described below is the product vision/design baseline and is **DOCUMENTED / NOT IMPLEMENTED** (or **PLANNED** for future items) unless a document explicitly says **IMPLEMENTED**; runtime behavior is **NOT VERIFIED** until tested (see the [status legend](docs/README.md#status-legend) and the evidence-based [audit](docs/PROJECT_AUDIT.md)).
+>
+> **Building starts at Milestone 1** — see the [roadmap](docs/DEVELOPMENT_ROADMAP.md) and [task plan](docs/DEVELOPMENT_PLAN.md).
+
+---
+
 ## Overview
 
 **ARIBA Linux Automation Manager (ALAM)** is a centralized Linux infrastructure management and automation platform designed to simplify system administration through a web-based dashboard.
@@ -26,7 +32,7 @@ The long-term vision is to introduce AI-powered automation, intelligent infrastr
 
 Build a centralized infrastructure management platform where system administrators can manage multiple Linux servers, automate repetitive operations, deploy software, maintain configurations, and monitor infrastructure from a single interface.
 
-## Key Features
+## Key Features (Planned)
 
 ### 1. Centralized Dashboard
 - Total registered Linux servers.
@@ -159,11 +165,13 @@ Supported distributions are planned to include:
 - AlmaLinux
 - RHEL-compatible distributions
 
-Client servers will communicate through SSH. A dedicated client agent is not required for the initial implementation.
+Client servers communicate through SSH. A dedicated client agent is not required for the initial implementation.
+
+> Detailed target architecture, component responsibilities, trust boundaries, request/job flows, and ADRs: [`docs/SYSTEM_ARCHITECTURE.md`](docs/SYSTEM_ARCHITECTURE.md).
 
 ---
 
-## Technology Stack
+## Technology Stack (Planned)
 
 | Component | Technology |
 |---|---|
@@ -182,13 +190,71 @@ Client servers will communicate through SSH. A dedicated client agent is not req
 | Monitoring | Prometheus + Grafana |
 | AI Integration | Future LLM Integration |
 
+> Rationale, version policy, and alternatives: [`docs/TECHNOLOGY_STACK.md`](docs/TECHNOLOGY_STACK.md).
+
+---
+
+## Documentation
+
+Complete, status-labeled documentation lives in [`docs/`](docs/README.md).
+
+| Start with | What it covers |
+|---|---|
+| [`docs/GETTING_STARTED.md`](docs/GETTING_STARTED.md) | Onboarding path for new developers/operators/AI agents |
+| [`docs/PROJECT_AUDIT.md`](docs/PROJECT_AUDIT.md) | What actually exists today (evidence-based) |
+| [`docs/FEATURE_MATRIX.md`](docs/FEATURE_MATRIX.md) | Seven established modules reconciled against README/docs/roadmap, with gaps |
+| [`docs/MODULE_ARCHITECTURE.md`](docs/MODULE_ARCHITECTURE.md) | Module boundaries, communication contracts, data ownership, multi-server flow |
+| [`docs/PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md) | Product definition, scope, MVP |
+| [`docs/SYSTEM_ARCHITECTURE.md`](docs/SYSTEM_ARCHITECTURE.md) | Target architecture, flows, ADRs |
+| [`docs/DEVELOPMENT_ROADMAP.md`](docs/DEVELOPMENT_ROADMAP.md) | 7 milestones M1–M7 with acceptance criteria |
+| [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md) | Task-level plan with dependency ordering |
+| [`docs/DEVELOPER_WORKFLOW.md`](docs/DEVELOPER_WORKFLOW.md) | Branch/commit/PR workflow and skill usage |
+| [`docs/CONTRIBUTION_GUIDE.md`](docs/CONTRIBUTION_GUIDE.md) | How to contribute safely |
+| [`docs/DEVELOPMENT_SETUP.md`](docs/DEVELOPMENT_SETUP.md) | Local dev environment (planned commands) |
+| [`docs/INSTALLATION_GUIDE.md`](docs/INSTALLATION_GUIDE.md) | Target deployment on Ubuntu 24.04 (planned) |
+| [`docs/API_DOCUMENTATION.md`](docs/API_DOCUMENTATION.md) | Proposed `/api/v1/` contract |
+| [`docs/DATABASE_DESIGN.md`](docs/DATABASE_DESIGN.md) | Proposed data model |
+| [`docs/ANSIBLE_AUTOMATION.md`](docs/ANSIBLE_AUTOMATION.md) | Playbook catalog, runner, job lifecycle |
+| [`docs/LINUX_SERVER_MANAGEMENT.md`](docs/LINUX_SERVER_MANAGEMENT.md) | Node registration, SSH, inventory, metrics |
+| [`docs/AUTHENTICATION_AND_RBAC.md`](docs/AUTHENTICATION_AND_RBAC.md) | Auth flows, tokens, roles/permissions, MFA |
+| [`docs/SECURITY_ARCHITECTURE.md`](docs/SECURITY_ARCHITECTURE.md) | Threat model and controls |
+| [`docs/SECURITY_CHECKLIST.md`](docs/SECURITY_CHECKLIST.md) | Actionable security checklist |
+| [`docs/CONFIGURATION.md`](docs/CONFIGURATION.md) | Environment variable contract |
+| [`docs/MONITORING_AND_LOGGING.md`](docs/MONITORING_AND_LOGGING.md) | Logging, metrics, monitoring plan |
+| [`docs/BACKUP_AND_RECOVERY.md`](docs/BACKUP_AND_RECOVERY.md) | Backup policy and restore runbook |
+| [`docs/TESTING_STRATEGY.md`](docs/TESTING_STRATEGY.md) | Test pyramid, tooling, SEC-T tests |
+| [`docs/RELEASE_AND_DEPLOYMENT.md`](docs/RELEASE_AND_DEPLOYMENT.md) | Release/deploy/rollback process (planned) |
+| [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) | Diagnosing common failures |
+| [`docs/CHANGELOG.md`](docs/CHANGELOG.md) | Change history |
+| [`docs/idea.md`](docs/idea.md) | Archived original idea document (historical; not authoritative) |
+
+### AI skills (OpenCode)
+
+Project-specific skills live in [`.opencode/skills/`](.opencode/skills/) and are auto-discovered by OpenCode:
+
+`alam-software-architect` · `alam-django-backend` · `alam-react-frontend` · `alam-linux-administration` · `alam-ansible-automation` · `alam-api-engineering` · `alam-database-engineering` · `alam-devops-engineering` · `alam-security-engineering` · `alam-testing-qa` · `alam-documentation-engineer` · `alam-code-review` · `alam-git-contributor`
+
+Restart OpenCode after adding/editing skills. See `docs/DEVELOPER_WORKFLOW.md` §4 for which skill to load when.
+
 ---
 
 ## Project Structure
 
+**Actual current repository:**
+
 ```text
-ariba-linux-automation-manager/
-│
+ALAM/
+├── README.md             # this file
+├── docs/                 # documentation set + archived idea.md
+│   └── ...
+└── .opencode/
+    └── skills/           # 13 ALAM skills (SKILL.md per skill)
+```
+
+**Planned structure once implementation starts** (M1 onward; direct from the design):
+
+```text
+ALAM/
 ├── backend/
 │   ├── config/
 │   ├── api/
@@ -198,7 +264,6 @@ ariba-linux-automation-manager/
 │   ├── authentication/
 │   ├── monitoring/
 │   └── audit/
-│
 ├── frontend/
 │   └── src/
 │       ├── components/
@@ -206,44 +271,38 @@ ariba-linux-automation-manager/
 │       ├── layouts/
 │       ├── services/
 │       └── hooks/
-│
 ├── ansible/
 │   ├── inventory/
 │   ├── playbooks/
 │   ├── roles/
 │   ├── group_vars/
 │   └── ansible.cfg
-│
 ├── deployment/
 │   ├── nginx/
+│   ├── systemd/          # planned
 │   └── docker/
-│
-├── docs/
-│   ├── architecture.md
-│   ├── installation.md
-│   └── user_guide.md
-│
+├── docs/                 # existing documentation
 ├── scripts/
 ├── tests/
-├── .env.example
+├── .env.example          # planned (M1-T11)
 ├── README.md
-└── idea.md
+└── .opencode/skills/
 ```
 
 ---
 
 ## Getting Started
 
-### Prerequisites
+### Prerequisites (planned)
 
 Master Node:
 
 - Ubuntu Server 24.04 LTS
-- Python 3
-- Ansible Core
-- Node.js
-- PostgreSQL
-- Redis
+- Python 3.12+
+- Ansible Core (as a pinned application dependency; installed by the deployment, not required globally for backend dev)
+- Node.js LTS
+- PostgreSQL 16
+- Redis 7
 - Git
 
 Client Nodes:
@@ -254,25 +313,24 @@ Client Nodes:
 - Dedicated automation account.
 - Appropriate sudo privileges.
 
+> The steps below show the intended baseline workflow and are **not yet verified** as full application commands. The application does not exist yet. See [`docs/INSTALLATION_GUIDE.md`](docs/INSTALLATION_GUIDE.md) and [`docs/DEVELOPMENT_SETUP.md`](docs/DEVELOPMENT_SETUP.md) for planned setup.
+
 ### 1. Clone Repository
 
 ```bash
-git clone https://github.com/boniyeamincse/ariba-linux-automation-manager.git
-
-cd ariba-linux-automation-manager
+git clone https://github.com/aribasoft/ALAM.git
+cd ALAM
 ```
 
-### 2. Install Ansible
+### 2. Install Ansible (lab / planned)
 
 ```bash
 sudo apt update
-
 sudo apt install ansible -y
-
 ansible --version
 ```
 
-### 3. Configure SSH Authentication
+### 3. Configure SSH Authentication (planned)
 
 Generate an SSH key on the Master Node:
 
@@ -292,7 +350,7 @@ Test connectivity:
 ssh admin@CLIENT_IP
 ```
 
-### 4. Configure Ansible Inventory
+### 4. Configure Ansible Inventory (planned)
 
 Example `ansible/inventory/hosts.ini`:
 
@@ -309,7 +367,7 @@ ubuntu_servers
 debian_servers
 ```
 
-### 5. Test Ansible Connectivity
+### 5. Test Ansible Connectivity (planned)
 
 ```bash
 ansible all \
@@ -317,7 +375,7 @@ ansible all \
   -m ping
 ```
 
-### 6. Run an Automation Playbook
+### 6. Run an Automation Playbook (planned)
 
 ```bash
 ansible-playbook \
@@ -325,7 +383,7 @@ ansible-playbook \
   ansible/playbooks/install_lamp.yml
 ```
 
-*Note: These commands demonstrate the initial Ansible workflow. Full web application installation and integration instructions will be added as development progresses.*
+> **Note:** ALAM's intended operation is through the web dashboard; the CLI steps above describe the manual equivalent used for lab validation. Full application installation instructions will be validated and updated as M1/M7 land.
 
 ---
 
@@ -333,76 +391,77 @@ ansible-playbook \
 
 Security is a core requirement of ARIBA.
 
-Planned security controls:
+Planned security controls (see [`docs/SECURITY_ARCHITECTURE.md`](docs/SECURITY_ARCHITECTURE.md)):
 
 - SSH key-based authentication.
 - Dedicated automation accounts.
 - Least-privilege sudo permissions.
 - Role-Based Access Control (RBAC).
-- Secure credential storage.
-- Encrypted communication.
-- Administrator authentication.
+- Secure credential storage (envelope encryption at rest).
+- Encrypted communication (HTTPS, TLS).
+- Administrator authentication with short-lived tokens and refresh rotation.
 - Multi-Factor Authentication (MFA).
-- Playbook execution approval.
+- Playbook execution approval for high/critical risk actions.
 - Complete audit logging.
-- Restricted automation operations.
+- Restricted automation operations (allow-listed playbooks only).
 - Execution timeout and cancellation.
 
 Production operations must require appropriate authorization and must not expose unrestricted shell execution through the web dashboard.
 
+**Reporting a vulnerability:** privately to the maintainer until a `SECURITY.md` channel is published (see [`docs/CONTRIBUTION_GUIDE.md`](docs/CONTRIBUTION_GUIDE.md) §5).
+
 ---
 
-## Development Roadmap
+## Development Roadmap (M1–M7)
 
-### Phase 1 — Infrastructure Foundation
-- [ ] Setup Ubuntu Master Node.
-- [ ] Install Ansible Core.
-- [ ] Configure SSH authentication.
-- [ ] Connect three Linux Client Nodes.
-- [ ] Configure Ansible inventory.
-- [ ] Test remote connectivity.
+Full details, acceptance criteria, and complexity: [`docs/DEVELOPMENT_ROADMAP.md`](docs/DEVELOPMENT_ROADMAP.md). Task breakdown: [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md).
 
-### Phase 2 — Backend Development
-- [ ] Initialize Django backend.
-- [ ] Configure PostgreSQL.
-- [ ] Develop Node Management API.
-- [ ] Integrate Ansible Runner.
-- [ ] Implement background job execution.
-- [ ] Implement execution logging.
+### M1 — Project Foundation
+- [ ] Repository scaffold: `backend/`, `frontend/`, `ansible/`, `deployment/`, `scripts/`, `tests/`
+- [ ] Django project with split settings, health endpoints, error envelope
+- [ ] React/TS/Tailwind shell with API client
+- [ ] `.env.example`, `.gitignore`, CI pipeline with required checks
 
-### Phase 3 — Frontend Development
-- [ ] Build Ariba Control Center.
-- [ ] Develop dashboard.
-- [ ] Develop Node Management interface.
-- [ ] Build Playbook Library.
-- [ ] Implement one-click execution.
-- [ ] Develop execution history.
+### M2 — Authentication & Administration
+- [ ] Login/refresh/logout with rotation and blacklist
+- [ ] RBAC (Admin / Operator / Viewer) with server-side enforcement
+- [ ] User management with last-admin guard
+- [ ] TOTP MFA and audit logging
+- [ ] Frontend login, protected routes, Users and Audit pages
 
-### Phase 4 — Automation Library
-- [ ] LAMP Stack Installation.
-- [ ] Nginx Installation.
-- [ ] Docker Installation.
-- [ ] Linux System Updates.
-- [ ] User Management.
-- [ ] Server Information Collection.
+### M3 — Linux Server Management
+- [ ] Node groups and node CRUD
+- [ ] Encrypted SSH credential storage (write-only API)
+- [ ] SSH connectivity test with host-key fingerprint confirmation
+- [ ] System/disk inventory collection and dashboard summary
 
-### Phase 5 — Security & Monitoring
-- [ ] Implement RBAC.
-- [ ] Add MFA support.
-- [ ] Secure SSH credentials.
-- [ ] Implement execution approval.
-- [ ] Add audit logging.
-- [ ] Implement server monitoring.
+### M4 — Ansible Automation
+- [ ] Playbook registry with hash versioning and disabled-by-default catalog sync
+- [ ] Job execution via Celery + Ansible Runner with per-job isolation
+- [ ] Timeout, cancellation, stale-job reconciler, redacted logs
+- [ ] Frontend Playbook Library, job launch, job history and log viewer
 
-### Phase 6 — Advanced Features
-- [ ] Scheduled automation.
-- [ ] Automated backups.
-- [ ] Multi-server automation.
-- [ ] Infrastructure reporting.
-- [ ] Prometheus integration.
-- [ ] Grafana integration.
-- [ ] AI-powered automation assistant.
-- [ ] Wazuh security integration.
+### M5 — Software Installation Automation
+- [ ] All 12 catalog playbooks (LAMP, Nginx, Docker, updates, users, SSH, Git, backup, disk/system info)
+- [ ] Parameter schemas, risk levels, lint/syntax CI gates
+- [ ] Lab verification and idempotency evidence
+
+### M6 — Monitoring & Security
+- [ ] Periodic node health checks and status transitions
+- [ ] Prometheus metrics, Grafana dashboards, alerts (optional stack)
+- [ ] Approval workflow for high/critical risk playbooks
+- [ ] Notifications, Admin MFA enforcement, security headers/CSP
+
+### M7 — Enterprise Readiness
+- [ ] Production Nginx/systemd artifacts and deployment runbook
+- [ ] Backup script + timer with restore drill evidence
+- [ ] Performance pass, release `v0.1.0`, rollback verification
+- [ ] Finalize community files (LICENSE, SECURITY.md, templates)
+
+### Post-M7 — Future
+- [ ] AI-powered automation assistant (proposal-only, approval-gated)
+- [ ] Wazuh security integration
+- [ ] Scheduled automation UI
 
 ---
 
@@ -425,7 +484,7 @@ The AI assistant will:
 7. Trigger the approved automation job.
 8. Generate an execution summary.
 
-AI will operate through approved automation workflows rather than unrestricted server access.
+AI will operate through approved automation workflows rather than unrestricted server access. **The AI assistant is deferred until after M7** and must never bypass approval gates, the playbook allow-list, host-key verification, or RBAC.
 
 ---
 
@@ -451,9 +510,16 @@ Successfully register a remote Ubuntu server, select the LAMP Stack Playbook fro
 
 ## Project Status
 
-**Status:** Idea & Architecture Planning
+**Status:** Documentation & planning (2026-12-27). No application code exists yet.
 
-The project is planned as a modular, extensible platform. Features will be implemented and tested incrementally.
+**Repository state:**
+- ✅ Present: `README.md`, `docs/` (audit, design, roadmap, process, checklists), `.opencode/skills/` (13 ALAM skills)
+- ⬜ Planned: `backend/`, `frontend/`, `ansible/`, `deployment/`, `scripts/`, `tests/`, `.env.example`, CI workflows
+- ⬜ Next step: Milestone 1 — `DEVELOPMENT_PLAN.md` tasks `M1-T01` onward
+
+The project is planned as a modular, extensible platform. Features will be implemented and tested incrementally, with documentation status labels updated only when code and verification exist.
+
+**Contributions:** Engineers worldwide are welcome to contribute to ALAM — see [`docs/CONTRIBUTION_GUIDE.md`](docs/CONTRIBUTION_GUIDE.md) for the fork/PR workflow, standards, and current license gate.
 
 ## Vision
 
@@ -465,5 +531,6 @@ ARIBA aims to simplify Linux infrastructure management by bringing server admini
 
 **Project:** ARIBA Linux Automation Manager (ALAM)  
 **Brand:** ARIBA  
+**Developed and maintained by:** Ariba Soft  
 **Author:** Boni Yeamin  
-**License:** To be determined
+**License:** To be determined (maintainer must add `LICENSE` before external contributions — see `docs/CONTRIBUTION_GUIDE.md`)

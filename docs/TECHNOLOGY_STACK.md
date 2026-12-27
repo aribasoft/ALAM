@@ -1,0 +1,174 @@
+# TECHNOLOGY STACK — ALAM
+
+> **Status:** Planned. This document formalizes the stack table from `README.md:166-185`.
+> **Verification:** No dependency manifest (`requirements.txt`, `pyproject.toml`, `package.json`), lockfile, or config file exists in the repository at commit `85e6c1b`. Every row below with "Target" is a proposal to be pinned in Milestone 1.
+
+---
+
+## 1. Stack at a glance
+
+| Layer | Planned technology | Target version | Status in repo | Pin decision point |
+|---|---|---|---|---|
+| Master OS | Ubuntu Server | 24.04 LTS | README only | Infrastructure |
+| Backend language | Python | 3.12+ | README only | M1 (`pyproject.toml`) |
+| Backend framework | Django | 5.x LTS line | README only | M1 |
+| REST API | Django REST Framework | latest compatible with chosen Django | README only | M1 |
+| API schema | `drf-spectacular` (OpenAPI 3) | to pin | Not mentioned in README; proposed | M1 |
+| Auth | DRF + SimpleJWT (proposed) | to pin | Not mentioned in README; proposed | M2 |
+| Database | PostgreSQL | 16.x (Ubuntu 24.04 default set) | README only | M1 |
+| DB driver | `psycopg` (v3) | to pin | Proposed | M1 |
+| Background jobs | Celery | to pin | README only | M1 |
+| Broker / cache | Redis | 7.x | README only | M1 |
+| Automation | `ansible-core` + `ansible-runner` | pin together | README only ("Ansible Core", "Ansible Runner") | M3/M4 |
+| Frontend framework | React | 18.x or 19.x | README only | M1 |
+| Frontend language | TypeScript | 5.x | README only | M1 |
+| Build tool | Vite (proposed) | to pin | Not mentioned in README | M1 |
+| UI styling | Tailwind CSS | 3.x or 4.x | README only | M1 |
+| Data fetching | TanStack Query (proposed) | to pin | Not mentioned in README | M1 |
+| Routing | React Router (proposed) | to pin | Not mentioned in README | M1 |
+| Reverse proxy | Nginx | Ubuntu 24.04 package | README only | M1/M7 |
+| WSGI server | gunicorn (proposed) | to pin | Not mentioned in README | M1/M7 |
+| Metrics | Prometheus + Grafana | current stable | README only | M6 |
+| Monitoring integration | `django-prometheus` (proposed) | to pin | Not mentioned in README | M6 |
+| Security monitoring | Wazuh (optional) | current stable | README only (`README.md:405`) | Post-M7 |
+| AI integration | LLM provider — undecided | N/A | README ("Future LLM Integration") | Post-M7 |
+
+> **Rule:** when a version is "to pin", Milestone 1 must record the exact version and commit a lockfile. Documentation must then replace "to pin" with the pinned version and mark the row **Implemented**.
+
+---
+
+## 2. Why each choice (rationale)
+
+### Backend
+
+- **Django + DRF** — documented in README; provides ORM, migrations, auth primitives, admin, and a mature API framework. Strong fit for a CRUD-heavy control plane with RBAC.
+- **PostgreSQL** — relational integrity for nodes/jobs/audit; JSONB for playbook parameter schemas and captured result data; well-understood backup/restore.
+- **Celery + Redis** — execution must be asynchronous; Celery tasks give retries, timeouts, and a natural worker boundary around Ansible Runner. Redis is simple to operate on the Master Node.
+- **ansible-core + ansible-runner** — Ansible is mandated by project direction. Using `ansible-runner` as a library (with an isolated process per job) is safer than shelling out to `ansible-playbook` with string concatenation.
+
+### Frontend
+
+- **React + TypeScript** — documented in README; static typing reduces API contract drift.
+- **Vite** — fast dev server; static production build served by Nginx.
+- **Tailwind CSS** — documented in README; utility-first styling keeps the dashboard consistent without a heavy component framework.
+- **TanStack Query (proposed)** — handles polling of job status, caching, and loading/error states cleanly.
+
+### Operations
+
+- **Nginx** — TLS termination + SPA static hosting + reverse proxy; documented in README.
+- **systemd** — target service manager for Master Node services (gunicorn, celery worker, celery beat). Docker Compose is a supported alternative under `deployment/docker/` (planned).
+- **Prometheus + Grafana** — documented as future; use for Master Node metrics and job counters after core features work.
+
+---
+
+## 3. Alternatives considered (and why not chosen for MVP)
+
+| Area | Alternative | Why not (now) |
+|---|---|---|
+| API framework | FastAPI | README and roadmap are Django-specific; Django admin/ORM/RBAC ecosystem is desired |
+| DB | SQLite | Not suitable for concurrent workers and production durability |
+| Broker | RabbitMQ | Redis is simpler and already listed in README; Celery works with both |
+| Sync automation | `subprocess` calling `ansible-playbook` | Hand-rolled process management, argument escaping risks; Runner provides structured events and timeouts |
+| Agent-based management | Salt/Agent on clients | README explicitly says no agent for the initial implementation |
+| Frontend | Next.js SSR | No SEO/SSR requirement; SPA behind Nginx is simpler for an authenticated control panel |
+| Frontend state | Redux Toolkit | TanStack Query + local state is sufficient; avoid global store complexity until needed |
+| Deployment | Kubernetes | Single Master Node MVP; K8s adds operational cost |
+
+---
+
+## 4. Versioning and dependency policy (proposed at M1)
+
+### Python
+
+- Manage with `pyproject.toml` (PEP 621) or `requirements/` split (`base.txt`, `dev.txt`). Choose one at M1 and document it.
+- **Dev/prod lockfile** committed (e.g., `requirements.txt` from pip-tools or `uv.lock`) — exact pins for production.
+- Vulnerabilities: run `pip-audit` in CI.
+- `ansible-core` and `ansible-runner` must be pinned together and tested together; record the compatible pair.
+
+### Node.js
+
+- `package.json` with `package-lock.json` committed.
+- Node LTS (20.x or 22.x) via `.nvmrc` / `engines` field.
+- Vulnerabilities: `npm audit --omit=dev` in CI.
+
+### Ansible collections
+
+- Only pin collections under `ansible/requirements.yml` if needed (e.g., `community.general`, `ansible.posix`).
+- Playbooks must target `ansible-core` modules first; each collection use is reviewed (supply-chain risk).
+
+### OS packages on client nodes
+
+- Playbooks must support the declared support matrix: Ubuntu, Debian, Rocky Linux, AlmaLinux, RHEL-compatible.
+- Package installation should use distribution-native package modules (`apt`, `dnf`/`package`), no `curl | bash` from the internet.
+
+---
+
+## 5. Compatibility matrix (target)
+
+| Client OS | Package manager | Minimum Python for Ansible | Notes |
+|---|---|---|---|
+| Ubuntu 22.04 / 24.04 LTS | `apt` | 3.10+ | Primary target (MVP uses Ubuntu 24.04) |
+| Debian 12 | `apt` | 3.11 | |
+| Rocky Linux 9 | `dnf` | 3.9+ | `python3` present by default |
+| AlmaLinux 9 | `dnf` | 3.9+ | |
+| RHEL 9 | `dnf` | 3.9+ | May need `python3` installed |
+
+> **Not Yet Verified:** matrix verified only against README's stated intent (`README.md:154-160`). Must be validated on real VMs in Milestone 3/5.
+
+---
+
+## 6. Repository tooling conventions (proposed)
+
+| Concern | Tool | Config file (planned) |
+|---|---|---|
+| Python lint/format | Ruff | `pyproject.toml` |
+| Python types | mypy (or pyright) | `pyproject.toml` / `pyrightconfig.json` |
+| Python tests | pytest + pytest-django | `pyproject.toml` / `pytest.ini` |
+| JS lint | ESLint | `frontend/eslint.config.*` |
+| JS format | Prettier | `frontend/.prettierrc*` |
+| JS types | `tsc --noEmit` | `frontend/tsconfig.json` |
+| JS tests | Vitest + Testing Library | `frontend/vitest.config.*` |
+| E2E | Playwright (later, M4+) | `frontend/playwright.config.*` |
+| YAML lint | yamllint / ansible-lint | `.yamllint`, `ansible/.ansible-lint` |
+| Secret scan | gitleaks or trufflehog in CI | `.github/workflows/` |
+| CI | GitHub Actions | `.github/workflows/ci.yml` |
+
+None of these files exist yet. Creating them is Milestone 1 work (see `DEVELOPMENT_ROADMAP.md`).
+
+---
+
+## 7. System requirements (target)
+
+### Master Node (minimum for lab/MVP)
+
+| Resource | Min | Recommended |
+|---|---|---|
+| OS | Ubuntu Server 24.04 LTS | same |
+| CPU | 2 vCPU | 4 vCPU |
+| RAM | 4 GB | 8 GB |
+| Disk | 40 GB SSD | 100 GB SSD |
+| Network | Reachable by clients for nothing; must reach clients on 22/tcp | Static IP or DNS name |
+
+> **Not Yet Verified:** sizing is an estimate; validate with a 3-client lab in M3/M4.
+
+### Client Nodes
+
+- Any OS from the compatibility matrix.
+- SSH server enabled on 22/tcp (configurable per node).
+- An automation account with sudo privileges scoped to required operations.
+- Outbound not required from clients.
+
+---
+
+## 8. Licensing of dependencies
+
+| Dependency | License (as of audit) | Concern |
+|---|---|---|
+| Django, DRF, Celery, psycopg, ansible-core, ansible-runner | BSD / MIT / GPLv3 (ansible-core) | ansible-core is GPLv3; ALAM invokes it as a separate process/tool — confirm project license compatibility once license is chosen |
+| React, Vite, Tailwind, TypeScript | MIT / Apache-2.0 | Permissive |
+| PostgreSQL | PostgreSQL License | Permissive |
+| Redis | RSALv2 / SSPLv1 (Redis ≥ 7.4) vs BSD (7.2) | **Review**: choose/vet the Redis distribution (e.g., Valkey or Redis 7.2) when pinning at M1 |
+| Nginx | BSD-2-Clause | Permissive |
+| Prometheus / Grafana | Apache-2.0 / AGPL-3.0 (Grafana) | Grafana AGPL is fine for self-hosted internal use; note if distributing |
+
+The project license is still undecided (`README.md:469`). Resolve before distributing.
