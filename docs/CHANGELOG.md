@@ -18,6 +18,9 @@ Versioning: [Semantic Versioning](https://semver.org/). Versions are released vi
 - Documentation index: `docs/README.md`.
 - OpenCode project skills in `.opencode/skills/` (13 ALAM skills), planned 2026-12-27.
 - Completion report: `docs/PROJECT_COMPLETION_REPORT.md` (2026-12-27).
+- Browser terminal planning (2026-12-27): SSH/PTY browser terminal scope, RBAC/MFA/timeout/audit requirements, terminal API/model additions, and M5 task plan.
+- Live node metrics planning (2026-12-27): CPU, RAM, disk, uptime, OS, network, process, and service snapshot scope for Node Detail and M6 monitoring.
+- Automated installation planning (2026-12-27): `run.sh` interactive/unattended install, upgrade, repair, status, and uninstall requirements; M7 implementation tasks and secret handling.
 
 ### Changed
 - `README.md` and `docs/CONTRIBUTION_GUIDE.md` attribute ALAM to Ariba Soft and point international contributors to the fork-based contribution workflow; `docs/README.md` skill table updated for the expanded git-contributor focus (2026-12-27).

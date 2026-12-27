@@ -27,10 +27,25 @@
 - **Design baseline** is the existing document that specifies the requirement; no new architecture is proposed.
 - **Milestones** use `DEVELOPMENT_ROADMAP.md` (M1–M7, Post-M7).
 - **Release scope:**
-  - **MVP**: the README "Initial MVP / First Milestone" (register a remote Ubuntu server → select LAMP Stack → Execute → install Apache/MariaDB/PHP via backend) and `PROJECT_OVERVIEW.md` §7 checklist. The core pipeline is M1–M4; LAMP content is planned at M5-T04 (see reconciliation gap §6).
+  - **MVP**: complete first-use flow: run `./run.sh`, create initial admin, register an Ubuntu server, inspect CPU/RAM/disk metrics, open an authorized browser terminal, and run an allow-listed playbook. `install_lamp.yml` is a M5 catalog feature, not required to prove the core pipeline.
   - **Release scope**: M5–M7 playbooks/governance/operations (P1/P2, after the core milestone pipeline).
   - **Future**: Post-M7 items explicitly deferred in the roadmap.
 - **Verification** for every row below is **NOT VERIFIED** because no runnable system exists. A verification column is therefore not repeated per row.
+
+---
+
+## 1A. Revised MVP scope
+
+The MVP is now defined as a complete first-use flow:
+
+1. Run `./run.sh` on an Ubuntu 24.04 Master Node.
+2. ALAM installs dependencies, generates secrets, creates the initial admin, and prints the dashboard URL.
+3. Register and verify one Linux client through SSH.
+4. View latest CPU, RAM, disk, uptime, OS, network, and service facts.
+5. Open an MFA/RBAC-protected browser terminal to the client.
+6. Run an allow-listed playbook and view the complete job lifecycle.
+
+`install_lamp.yml` remains an M5 playbook and is not required to prove the core M1–M4 pipeline.
 
 ---
 
@@ -65,6 +80,8 @@
 | MOD-1-F5 | Node groups/tags and target resolution (node IDs ∪ group nodes, disabled excluded, deduplicated) | `README.md` → Key Features 2 ("Organize servers into groups") | `LINUX_SERVER_MANAGEMENT.md` §6; M3-T01/T08 | M3 | DOCUMENTED / NOT IMPLEMENTED | MVP (single-target flow uses it; groups release scope) |
 | MOD-1-F6 | On-demand inventory collection via read-only playbooks `system_info.yml` / `disk_report.yml` → `NodeSnapshot` | `README.md` → Key Features 3 (playbook table), 6 (OS/CPU/RAM/disk/uptime/network/services info) | `LINUX_SERVER_MANAGEMENT.md` §4; M3-T09 | M3 | DOCUMENTED / NOT IMPLEMENTED | MVP (basic inventory; shared with MOD-4) |
 | MOD-1-F7 | Dashboard node totals/status computed from stored node state | `README.md` → Key Features 1 ("Total registered… Online and offline server status") | `LINUX_SERVER_MANAGEMENT.md` §7; M3-T10 | M3 | DOCUMENTED / NOT IMPLEMENTED | MVP (presented by MOD-4) |
+| MOD-1-F8 | Policy-controlled browser terminal: open/resize/input/close SSH/PTY session, host-key verify, timeout, reconnect, and audit | README browser-terminal plan | `SYSTEM_ARCHITECTURE.md`, `LINUX_SERVER_MANAGEMENT.md`, `SECURITY_ARCHITECTURE.md`, M5-T14..T20 | M5 | DOCUMENTED / NOT IMPLEMENTED | MVP-adjacent (M5) |
+| MOD-1-F9 | Latest node resource snapshot: CPU, load, RAM, disk, uptime, OS/kernel, network, process count, services | README live-node-information plan | `LINUX_SERVER_MANAGEMENT.md`, `MONITORING_AND_LOGGING.md`, M3-T09/M6-T01 | M3/M6 | DOCUMENTED / NOT IMPLEMENTED | MVP |
 
 - **Actual source-code state:** none. No models, encryption service, probe backend, serializers/views, frontend pages, or playbook files exist.
 - **Missing implementation:** `Node`, `NodeGroup`, `SshCredential`, `NodeSnapshot` models; AES-GCM envelope encryption + rotation command; validators; RBAC-scoped CRUD API with delete guard for active jobs; SSH probe + host-key flow; target resolution service; `system_info.yml`/`disk_report.yml`; dashboard summary endpoint; React node/group screens.

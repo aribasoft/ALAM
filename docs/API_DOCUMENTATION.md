@@ -343,3 +343,33 @@ Content-Type: application/json
 - Schema endpoint: `/api/schema/`; Swagger UI: `/api/docs/` (proposed, `drf-spectacular`).
 - CI check (proposed at M1): schema generation must succeed and be committed or published as an artifact.
 - Until code exists, **this document is the contract**; after M1, OpenAPI becomes the machine-readable source of truth and this file summarizes it.
+
+---
+
+## Terminal API (Proposed M5)
+
+The terminal API controls SSH/PTY sessions only. It must never expose arbitrary shell command execution as a REST payload or accept a raw playbook path.
+
+| Method | Path | Permission | Purpose |
+|---|---|---|---|
+| POST | `/api/v1/nodes/{id}/terminal/sessions/` | `node:terminal_open` | Verify policy/MFA/host key and open a session |
+| GET | `/api/v1/nodes/{id}/terminal/sessions/` | `terminal:session_read` | List accessible sessions |
+| GET | `/api/v1/terminal/sessions/{id}/` | `terminal:session_read` | Read session metadata |
+| POST | `/api/v1/terminal/sessions/{id}/close/` | `node:terminal_close` | Close a session |
+
+WebSocket:
+
+```text
+wss://<host>/ws/v1/terminal/sessions/{session_id}/
+```
+
+Events:
+
+- `input`: terminal keystrokes
+- `output`: terminal output
+- `resize`: PTY columns/rows
+- `ping`: connection keepalive
+- `close`: server/client close reason
+- `warning`: idle/expiry/policy warning
+
+Every session open, close, timeout, revoke, host-key mismatch, and authorization failure is audited.

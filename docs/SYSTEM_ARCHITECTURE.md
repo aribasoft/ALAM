@@ -25,6 +25,30 @@ ALAM is a **modular monolith backend + SPA frontend + asynchronous execution tie
 
 ---
 
+## 1A. Browser terminal extension
+
+ALAM also provides a policy-controlled browser terminal:
+
+- Browser → Nginx: HTTPS REST and WebSocket traffic.
+- Django ASGI: authenticate, authorize, create terminal session, and bridge events.
+- Terminal worker: open SSH/PTY with an envelope-decrypted node credential in memory only.
+- SSH: host-key-verified connection to the registered client host.
+- PostgreSQL: persist session metadata and redacted audit events.
+- Redis: coordinate session presence and terminal-worker messages.
+
+The terminal is a separate PTY channel. It must not become an arbitrary shell command endpoint in the REST API or an extra Ansible execution mechanism.
+
+Required controls:
+
+- `node:terminal_open`/close/input permissions checked server-side.
+- MFA for terminal session creation where policy requires it.
+- Explicit host-key confirmation before the first terminal connection.
+- Idle timeout and maximum session duration.
+- Process isolation and session-owned SSH credential cleanup.
+- Redacted terminal session summary and append-only audit events.
+
+---
+
 ## 2. System context
 
 ```mermaid

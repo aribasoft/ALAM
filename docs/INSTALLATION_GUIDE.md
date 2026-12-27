@@ -264,3 +264,41 @@ Configure Nginx, gunicorn, systemd units for API/worker/beat, HTTPS certificate,
 - [`CONFIGURATION.md`](CONFIGURATION.md) — environment variables
 - [`TROUBLESHOOTING.md`](TROUBLESHOOTING.md) — SSH/Ansible/DB failures
 - [`RELEASE_AND_DEPLOYMENT.md`](RELEASE_AND_DEPLOYMENT.md) — production topology
+
+---
+
+## 1A. Recommended one-command installation (M7)
+
+The primary installation experience will be:
+
+```bash
+sudo ./run.sh
+```
+
+The installer will:
+
+- Verify Ubuntu 24.04, sudo, architecture, ports, memory, and disk.
+- Install PostgreSQL, Redis, Python, Nginx, and required build/runtime packages.
+- Create the ALAM service account and directories.
+- Generate database, Django, JWT, and master-key secrets.
+- Create the first administrator account and one-time password.
+- Build the frontend and run backend migrations/playbook catalog sync.
+- Configure systemd API/worker/beat services and Nginx.
+- Configure TLS for a domain or a lab-safe certificate/IP mode.
+- Run health checks and print the dashboard URL.
+
+The installer will support:
+
+```bash
+sudo ./run.sh --install
+sudo ./run.sh --upgrade
+sudo ./run.sh --repair
+sudo ./run.sh --status
+sudo ./run.sh --uninstall
+sudo ./run.sh --domain alam.example.com --email admin@example.com
+sudo ./run.sh --domain alam.example.com --non-interactive
+```
+
+Generated secrets and the initial password will not be committed to Git or printed in normal installer logs. The installer will write `/etc/alam/alam.env` with `0600` permissions and provide a separate master-key backup instruction.
+
+Manual sections below remain as a troubleshooting and deployment reference until `run.sh` is implemented and verified.

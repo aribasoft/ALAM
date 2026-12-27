@@ -55,6 +55,7 @@ ALAM addresses this by making repeatable, reviewed automation the only path to c
 - **No Windows or non-Linux target support.**
 - **No autonomous AI actions.** The AI assistant is a future feature and may only propose allow-listed playbook executions that a human approves (`README.md:409-428`).
 - **No multi-tenant SaaS model** in the initial scope (single organization / single Master Node).
+- **No anonymous or unrestricted web shell.** ALAM may offer an SSH/PTY browser terminal only through authenticated RBAC/MFA-protected sessions with host-key verification, timeout, and audit controls. It is distinct from the Ansible playbook API.
 
 ---
 
@@ -72,6 +73,9 @@ ALAM addresses this by making repeatable, reviewed automation the only path to c
 | Monitoring & alerts | Health checks, log views, notifications | M6 |
 | Enterprise readiness | Multi-user, multi-server scale, backup, performance, release | M7 |
 | AI assistant (future) | Natural-language → approved playbook selection | Post-M7 |
+| Browser terminal | SSH/PTY terminal for authorized users with MFA, timeout, reconnect, and audit | M5 |
+| Live node metrics | CPU/RAM/disk/uptime/OS/network/service facts on the node page | M3/M6 |
+| Automated installation | Idempotent `run.sh` install/upgrade/repair/status/uninstall flow | M7 |
 
 ---
 
@@ -81,14 +85,29 @@ From `README.md:432-448`:
 
 **First Milestone:** *"Successfully register a remote Ubuntu server, select the LAMP Stack Playbook from the ARIBA dashboard, click Execute, and install Apache, MariaDB, and PHP through the backend."*
 
+**MVP:**
+
+A working first-use flow on an Ubuntu 24.04 Master and at least one managed Linux client:
+
+- `run.sh` installs the platform and prints the dashboard URL and initial administrator credential.
+- The administrator logs in and registers a client with an encrypted SSH credential.
+- The node detail page shows latest CPU, RAM, disk, uptime, OS, network, and service facts.
+- An authorized administrator/operator opens a browser terminal to the verified client.
+- The administrator runs an allow-listed playbook and sees queued/running/succeeded or failed status with logs.
+- Authentication, terminal, node, and job actions are audited.
+
 MVP acceptance checklist (Planned):
 
-- [ ] One Master Node (Ubuntu Server 24.04 LTS) running backend, worker, database, and dashboard.
-- [ ] Administrator can log in with a role that permits execution.
-- [ ] Administrator registers one Ubuntu client (hostname, IP, SSH user, SSH key) and passes a connectivity test.
-- [ ] The `install_lamp.yml` playbook is registered in the playbook catalog and executes against the client.
-- [ ] Job record shows queued → running → succeeded with logs.
-- [ ] Audit log records login, node creation, and job execution.
+- [ ] One Master Node (Ubuntu Server 24.04 LTS) running backend, ASGI/API process, worker, database, Redis, and dashboard.
+- [ ] `run.sh` completes on a fresh lab VM and prints a usable HTTPS or lab URL.
+- [ ] Administrator can log in with MFA where required and a role that permits execution.
+- [ ] Administrator registers one Ubuntu client and passes host-key/SSH/Python/sudo checks.
+- [ ] Node detail refresh returns latest CPU, RAM, disk, uptime, OS, and network facts.
+- [ ] Browser terminal opens only for an authorized role, enforces timeout, and writes session audit events.
+- [ ] One registered playbook executes against the client and persists per-host status/logs.
+- [ ] Audit log records login, node creation, terminal session, and job execution.
+
+`install_lamp.yml` is a planned M5 demonstration and may be used once the core pipeline is stable; it is not required to prove the M1–M4 pipeline.
 
 ---
 

@@ -405,8 +405,11 @@ Planned security controls (see [`docs/SECURITY_ARCHITECTURE.md`](docs/SECURITY_A
 - Complete audit logging.
 - Restricted automation operations (allow-listed playbooks only).
 - Execution timeout and cancellation.
+- Policy-controlled browser terminal with SSH/PTY isolation and session audit.
+- Live and historical node resource visibility.
+- One-command Master Node installation and repair (`run.sh`).
 
-Production operations must require appropriate authorization and must not expose unrestricted shell execution through the web dashboard.
+Production operations must require appropriate authorization. Repeatable automation is restricted to allow-listed playbooks; terminal access is separate, MFA-protected, host-key verified, timeout-limited, and audited.
 
 **Reporting a vulnerability:** privately to the maintainer until a `SECURITY.md` channel is published (see [`docs/CONTRIBUTION_GUIDE.md`](docs/CONTRIBUTION_GUIDE.md) §5).
 
@@ -446,6 +449,12 @@ Full details, acceptance criteria, and complexity: [`docs/DEVELOPMENT_ROADMAP.md
 - [ ] Parameter schemas, risk levels, lint/syntax CI gates
 - [ ] Lab verification and idempotency evidence
 
+### M5 additions — Browser terminal
+
+- [ ] Authorized SSH/PTY browser terminal for registered nodes
+- [ ] MFA/RBAC/host-key/timeout/reconnect/session audit
+- [ ] Node detail live CPU, RAM, disk, uptime, OS/network information
+
 ### M6 — Monitoring & Security
 - [ ] Periodic node health checks and status transitions
 - [ ] Prometheus metrics, Grafana dashboards, alerts (optional stack)
@@ -457,6 +466,13 @@ Full details, acceptance criteria, and complexity: [`docs/DEVELOPMENT_ROADMAP.md
 - [ ] Backup script + timer with restore drill evidence
 - [ ] Performance pass, release `v0.1.0`, rollback verification
 - [ ] Finalize community files (LICENSE, SECURITY.md, templates)
+
+### M7 additions — Automated installation
+
+- [ ] `run.sh` interactive and unattended installer
+- [ ] Install, upgrade, repair, status, and uninstall actions
+- [ ] Generated secrets and initial admin credential
+- [ ] Final dashboard URL printed only after health checks
 
 ### Post-M7 — Future
 - [ ] AI-powered automation assistant (proposal-only, approval-gated)
@@ -490,21 +506,16 @@ AI will operate through approved automation workflows rather than unrestricted s
 
 ## Initial MVP
 
-The first release will focus on a small, functional infrastructure.
+The MVP is a complete first-use flow:
 
-| Component | Initial Target |
-|---|---|
-| Master Node | 1 Ubuntu Server |
-| Client Nodes | 3 Linux Servers |
-| Automation Engine | Ansible Core |
-| Backend | Django |
-| Frontend | React |
-| Database | PostgreSQL |
-| Job Execution | Ansible Runner |
+1. Run `sudo ./run.sh` on an Ubuntu 24.04 Master Node.
+2. ALAM installs dependencies, creates secrets, creates the first admin, starts services, and prints the dashboard URL.
+3. Register and verify a Linux client over SSH.
+4. View CPU, RAM, disk, uptime, OS, network, process, and service facts on the node page.
+5. Open an authorized, MFA-protected browser terminal to the client.
+6. Run an allow-listed playbook and view status, logs, and per-host results.
 
-**First Milestone:**
-
-Successfully register a remote Ubuntu server, select the LAMP Stack Playbook from the ARIBA dashboard, click Execute, and install Apache, MariaDB, and PHP through the backend.
+`install_lamp.yml` is a planned M5 demonstration. The core pipeline can be proven earlier with `install_git.yml` or a read-only lab playbook.
 
 ---
 

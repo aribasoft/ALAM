@@ -425,3 +425,46 @@ Fresh-VM deployment verification; restore drill; rollback test; E2E Playwright s
 2. **M5** can start playbook authoring in parallel with late M4 once catalog/schema contracts are frozen, but verification needs M4.
 3. **M6** partially parallel with M5 (health checks) but approval workflow depends on M4 state machine.
 4. **M7** last; community files (LICENSE, SECURITY.md) earlier — recommended immediately at M1.
+
+---
+
+## M5 additions — Controlled Browser Terminal
+
+M5 will also deliver the first browser-terminal experience after the core job pipeline is stable:
+
+- Node-detail page with latest CPU/RAM/disk/uptime/OS metrics.
+- `TerminalSession` and terminal-session event records.
+- REST endpoints for opening and closing sessions.
+- WebSocket transport for SSH/PTY input, output, resize, ping, and close events.
+- Admin/authorized Operator access with MFA where policy requires it.
+- 10-minute idle timeout and configurable maximum session duration.
+- Host-key mismatch/session errors surfaced to the browser and audited.
+- Redacted session summary and terminal close/timeout audit events.
+
+Browser terminal work depends on M3 SSH credentials and M4 connection/RBAC/audit foundations.
+
+---
+
+## M6 additions — Terminal Hardening and Live Monitoring
+
+M6 adds:
+
+- Periodic metric refresh and node status transitions.
+- Terminal policy by role/node/group.
+- Transcript retention policy and optional transcript review.
+- Prometheus `/metrics`, Grafana resource dashboards, and alert rules.
+- Terminal session notifications and failed-session auditing.
+
+---
+
+## M7 additions — Automated Installation
+
+M7 is also the first verified automatic installation target:
+
+- Repository-level `scripts/run.sh` or `run.sh` at repository root.
+- Interactive and unattended install modes.
+- Idempotent install, upgrade, repair, status, and uninstall actions.
+- Random secrets and initial administrator credential generation.
+- PostgreSQL, Redis, Django migrations, frontend build, Celery, Nginx, TLS, and systemd setup.
+- Final URL and credentials output only after health checks pass.
+- Fresh Ubuntu 24.04 VM install/upgrade/repair/rollback verification.

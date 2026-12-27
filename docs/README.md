@@ -95,6 +95,7 @@ ALAM is currently at the **Idea & Architecture Planning** stage. The repository 
 | [`RELEASE_AND_DEPLOYMENT.md`](RELEASE_AND_DEPLOYMENT.md) | Versioning, environments, deployment topology, rollback | Planned |
 | [`CHANGELOG.md`](CHANGELOG.md) | Change history (Keep a Changelog format) | Living document |
 | [`PROJECT_COMPLETION_REPORT.md`](PROJECT_COMPLETION_REPORT.md) | Report for this documentation/skills pass | Factual report |
+| [`DECISION_LOG.md`](DECISION_LOG.md) | Approved MVP, browser-terminal, live-metrics, and automated-installer planning decisions | Planning decisions |
 
 ### 6. Archived / source material
 

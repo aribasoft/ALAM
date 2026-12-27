@@ -121,6 +121,20 @@
 
 ---
 
+## M5 — Browser Terminal additions
+
+| Task | Description | Priority | Est. | Depends |
+|---|---|---|---|---|
+| M5-T14 | Add `TerminalSession`, `TerminalSessionEvent`, and terminal policy models; migrations | P0 | 6h | M3, M2 |
+| M5-T15 | Implement ASGI terminal WebSocket/SSE bridge with PTY-capable SSH backend | P0 | 12h | M5-T14 |
+| M5-T16 | Add terminal REST session open/close/list and WebSocket authorization; MFA/role checks | P0 | 8h | M5-T15 |
+| M5-T17 | Add Node Detail live metrics refresh and browser terminal UI | P0 | 10h | M5-T16, M3-T09 |
+| M5-T18 | Implement idle/maximum timeout, resize, close, reconnect, and redacted audit events | P0 | 8h | M5-T15 |
+| M5-T19 | Lab test terminal from browser on Ubuntu and RHEL-family hosts | P0 | 6h | M5-T17 |
+| M5-T20 | Update terminal/API/security/testing docs and feature matrix | P0 | 3h | M5-T19 |
+
+---
+
 ## M6 — Monitoring and Security
 
 | Task | Description | Priority | Est. | Depends |
@@ -152,6 +166,15 @@
 | M7-T08 | Release process + `v0.1.0` tag + release notes; update `CHANGELOG.md` | P0 | 3h | M7-T03 |
 | M7-T09 | Community files: final LICENSE, `SECURITY.md`, root `CONTRIBUTING.md`, CODEOWNERS, PR/issue templates | P0 | 3h | M1-T02 |
 | M7-T10 | Final dependency audit; SECURITY_CHECKLIST sign-off; docs verification sweep (remove/confirm "Not Yet Verified") | P0 | 4h | all M7 |
+| M7-T11 | Create root `run.sh` and modular `scripts/lib/*.sh` installer library | P0 | 8h | M7-T03 |
+| M7-T12 | Implement OS/package/PostgreSQL/Redis/Django migration/frontend/systemd/Nginx phases | P0 | 12h | M7-T11 |
+| M7-T13 | Generate and store Django/JWT/PostgreSQL/master/admin secrets with `0600` permissions | P0 | 6h | M7-T12 |
+| M7-T14 | Generate initial admin account and print final URL/credentials only after health checks | P0 | 4h | M7-T13 |
+| M7-T15 | Implement `--install`, `--upgrade`, `--repair`, `--status`, `--uninstall`, and unattended flags | P0 | 8h | M7-T12 |
+| M7-T16 | TLS setup and domain/IP mode: Let's Encrypt where possible, self-signed for IP-only lab installs | P1 | 6h | M7-T12 |
+| M7-T17 | Validate install/upgrade/repair/rollback on fresh Ubuntu 24.04 VM | P0 | 10h | M7-T14,T15,T16 |
+| M7-T18 | Uninstall and secret cleanup test; preserve confirmed backups and master-key recovery copy | P0 | 4h | M7-T17 |
+| M7-T19 | Update installation, deployment, backup, troubleshooting, and security docs | P0 | 4h | M7-T17 |
 
 ---
 

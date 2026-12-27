@@ -162,6 +162,69 @@ erDiagram
         string ip_address
         datetime created_at
     }
+    NODE_METRIC {
+        bigint id PK
+        uuid node_id FK
+        datetime collected_at
+        numeric cpu_percent
+        numeric load_1
+        numeric load_5
+        numeric load_15
+        numeric memory_total_mb
+        numeric memory_used_mb
+        numeric memory_available_mb
+        numeric disk_total_mb
+        numeric disk_used_mb
+        numeric uptime_seconds
+        int process_count
+        string os_name
+        string os_version
+        string kernel
+        jsonb network
+        jsonb services
+        jsonb raw_facts
+    }
+    TERMINAL_POLICY {
+        uuid id PK
+        string name
+        uuid role_id FK
+        uuid node_id FK
+        uuid node_group_id FK
+        bool mfa_required
+        bool approval_required
+        int idle_timeout_seconds
+        int max_session_seconds
+        string transcript_mode
+        int transcript_retention_days
+        int concurrent_session_limit
+        bool enabled
+    }
+    TERMINAL_SESSION {
+        uuid id PK
+        uuid node_id FK
+        uuid user_id FK
+        uuid policy_id FK
+        string status
+        datetime started_at
+        datetime ended_at
+        string close_reason
+        string source_ip
+        string remote_host
+        string shell
+        int idle_timeout_seconds
+        int max_session_seconds
+        string transcript_status
+        uuid audit_record_id FK
+    }
+    TERMINAL_SESSION_EVENT {
+        uuid id PK
+        uuid terminal_session_id FK
+        string event_type
+        datetime occurred_at
+        uuid actor_id FK
+        string summary_redacted
+        jsonb metadata
+    }
 ```
 
 > **Note:** `USER` uses a custom Django user model (or Django's default user extended with a role FK) — decide at M1 **before** the first migration (`AUTH_USER_MODEL` is hard to change later). `ROLE` may be implemented via Django `Group` + custom permissions or a dedicated `Role` model; the ER diagram shows the dedicated-model option.
@@ -245,6 +308,31 @@ The exact library (`cryptography` Fernet vs AES-GCM helper) is chosen at M3 and 
 | Mutation | Denied at application level; optionally a DB trigger/permission to enforce append-only |
 | Retention | `ALAM_AUDIT_RETENTION_DAYS` (proposal: 365 days) |
 
+### 3.7 NodeMetric (Proposed M3)
+
+| Column | Detail |
+|---|---|
+| `node_id` | FK to `Node` |
+| `collected_at` | Timestamp of metric collection |
+| `cpu_percent` | CPU usage as a percentage |
+| `load_1`, `load_5`, `load_15` | System load averages for 1, 5, and 15 minutes |
+| `memory_total_mb`, `memory_used_mb`, `memory_available_mb` | Memory statistics in MB |
+| `disk_total_mb`, `disk_used_mb` | Disk usage statistics in MB |
+| `uptime_seconds` | System uptime in seconds |
+| `process_count` | Number of active processes |
+| `os_name`, `os_version`, `kernel` | OS and kernel information |
+| `network_json` | JSONB column for network-related metrics |
+| `services_json` | JSONB column for service-related metrics |
+| `raw_facts_json` | JSONB column for raw facts about the node |
+
+### 3.8 TerminalPolicy / TerminalSession / TerminalSessionEvent (Proposed M3/M5/M6)
+
+| Column | Detail |
+|---|---|
+| `TerminalPolicy` | Policy governing terminal session attributes and restrictions, linked to roles, nodes, or node groups |
+| `TerminalSession` | Represents an active or historical terminal session, linked to a user, node, and policy |
+| `TerminalSessionEvent` | Audit trail of significant events within a terminal session |
+
 ---
 
 ## 4. Full-text / search (later)
@@ -281,3 +369,8 @@ Database backup/restore is defined in `BACKUP_AND_RECOVERY.md`. Key point: `pg_d
 | `JobLog` | `(job_id, sequence)` | Ordered log retrieval |
 | `AuditEvent` | `(created_at DESC)`, `(actor_id, created_at)`, `(target_type, target_id)` | Audit queries |
 | `NodeSnapshot` | `(node_id, collected_at DESC)` | Latest snapshot |
+| `NodeMetric` | `(node_id, collected_at DESC)` | Latest metrics |
+| `TerminalPolicy` | `(node_id, role_id, node_group_id)` | Policy lookup |
+| `TerminalSession` | `(node_id, user_id, policy_id)` | Session lookup |
+| `TerminalSessionEvent` | `(terminal_session_id, occurred_at)` | Event ordering |
+```

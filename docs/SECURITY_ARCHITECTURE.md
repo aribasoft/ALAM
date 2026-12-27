@@ -179,6 +179,28 @@ See `MONITORING_AND_LOGGING.md` §4 for event list. Security requirements:
 
 ---
 
+## 11A. Browser terminal security model
+
+The terminal is a high-risk controlled channel, not an unrestricted REST shell endpoint.
+
+Required controls:
+
+| Threat | Control |
+|---|---|
+| Session hijacking | Authenticated WebSocket handshake, short-lived session token, origin validation, server-side session binding |
+| Unauthorized terminal | `node:terminal_open` and related permissions; MFA policy; node/group policy; default-deny |
+| Host MITM | Explicit host-key fingerprint confirmation and strict host-key verification |
+| Credential exposure | Envelope-decrypted SSH key only in terminal worker memory; never serialized to browser/API/log |
+| Privilege abuse | Dedicated automation account, scoped sudo, no passwordless ALL in production |
+| Session persistence | Idle timeout, maximum duration, close-on-revocation/logout, reconnect session validation |
+| Sensitive output | Redacted command summaries, configurable transcript retention, secret patterns, no private-key output |
+| Resource abuse | Concurrent-session limit, bandwidth/line limits, process isolation, worker resource limits |
+| Audit gaps | Actor/node/session start/end/timeout/close/revocation events in append-only audit log |
+
+Terminal access must not grant a new Ansible execution path or bypass playbook approval rules.
+
+---
+
 ## 12. Hardening roadmap by milestone
 
 | Milestone | Security deliverables |
