@@ -1,0 +1,16 @@
+---
+- name: Report root filesystem usage
+  hosts: managed
+  become: false
+  gather_facts: false
+  tasks:
+    - name: Measure root disk
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3
+          - -c
+          - |
+            import json, shutil
+            usage = shutil.disk_usage('/')
+            print(json.dumps({'disk_percent': round(100 * usage.used / usage.total, 2)}))
+      changed_when: false

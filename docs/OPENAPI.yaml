@@ -122,6 +122,209 @@ paths:
           $ref: '#/components/responses/500'
         '503':
           $ref: '#/components/responses/503'
+  /auth/register/:
+    get:
+      operationId: registrationStatus
+      tags:
+      - Authentication
+      summary: Check first Admin registration availability
+      x-stage: M2
+      x-permissions: Public
+      x-roles: All
+      security: []
+      responses:
+        '200':
+          description: Check first Admin registration availability
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrationStatus'
+        '400':
+          $ref: '#/components/responses/400'
+        '403':
+          $ref: '#/components/responses/403'
+        '409':
+          $ref: '#/components/responses/409'
+        '429':
+          $ref: '#/components/responses/429'
+        '500':
+          $ref: '#/components/responses/500'
+        '503':
+          $ref: '#/components/responses/503'
+    post:
+      operationId: registerAdmin
+      tags:
+      - Authentication
+      summary: Register the first Admin with the server code
+      x-stage: M2
+      x-permissions: CSRF
+      x-roles: All
+      security:
+      - CsrfCookie: []
+        CsrfHeader: []
+      responses:
+        '201':
+          description: Register the first Admin with the server code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/400'
+        '403':
+          $ref: '#/components/responses/403'
+        '409':
+          $ref: '#/components/responses/409'
+        '429':
+          $ref: '#/components/responses/429'
+        '500':
+          $ref: '#/components/responses/500'
+        '503':
+          $ref: '#/components/responses/503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistrationInput'
+  /auth/forgot-password/:
+    post:
+      operationId: forgotPassword
+      tags:
+      - Authentication
+      summary: Request a password reset email
+      x-stage: M2
+      x-permissions: CSRF
+      x-roles: All
+      security:
+      - CsrfCookie: []
+        CsrfHeader: []
+      responses:
+        '202':
+          description: Request a password reset email
+        '400':
+          $ref: '#/components/responses/400'
+        '403':
+          $ref: '#/components/responses/403'
+        '409':
+          $ref: '#/components/responses/409'
+        '429':
+          $ref: '#/components/responses/429'
+        '500':
+          $ref: '#/components/responses/500'
+        '503':
+          $ref: '#/components/responses/503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForgotPassword'
+  /auth/reset-password/:
+    post:
+      operationId: resetForgottenPassword
+      tags:
+      - Authentication
+      summary: Consume the reset link and revoke sessions
+      x-stage: M2
+      x-permissions: CSRF
+      x-roles: All
+      security:
+      - CsrfCookie: []
+        CsrfHeader: []
+      responses:
+        '204':
+          description: Consume the reset link and revoke sessions
+        '400':
+          $ref: '#/components/responses/400'
+        '403':
+          $ref: '#/components/responses/403'
+        '409':
+          $ref: '#/components/responses/409'
+        '429':
+          $ref: '#/components/responses/429'
+        '500':
+          $ref: '#/components/responses/500'
+        '503':
+          $ref: '#/components/responses/503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetInput'
+  /auth/mfa/recovery-codes/:
+    post:
+      operationId: replaceRecoveryCodes
+      tags:
+      - Authentication
+      summary: Replace recovery codes after reauthentication
+      x-stage: M2
+      x-permissions: Authenticated
+      x-roles: Admin, Operator, Viewer
+      security:
+      - Bearer: []
+      responses:
+        '200':
+          description: Replace recovery codes after reauthentication
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recovery'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '409':
+          $ref: '#/components/responses/409'
+        '429':
+          $ref: '#/components/responses/429'
+        '500':
+          $ref: '#/components/responses/500'
+        '503':
+          $ref: '#/components/responses/503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FactorChange'
+  /auth/mfa/disable/:
+    post:
+      operationId: disableMfa
+      tags:
+      - Authentication
+      summary: Disable MFA and revoke sessions after reauthentication
+      x-stage: M2
+      x-permissions: Authenticated
+      x-roles: Admin, Operator, Viewer
+      security:
+      - Bearer: []
+      responses:
+        '204':
+          description: Disable MFA and revoke sessions after reauthentication
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '409':
+          $ref: '#/components/responses/409'
+        '429':
+          $ref: '#/components/responses/429'
+        '500':
+          $ref: '#/components/responses/500'
+        '503':
+          $ref: '#/components/responses/503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FactorChange'
   /auth/token/:
     post:
       operationId: login
@@ -676,6 +879,42 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/Password'
+  /auth/change-email/:
+    post:
+      operationId: changeEmail
+      tags:
+      - Administration
+      summary: Change recovery email and invalidate sessions
+      x-stage: M2
+      x-permissions: Authenticated
+      x-roles: Admin, Operator, Viewer
+      security:
+      - Bearer: []
+      responses:
+        '204':
+          description: Change recovery email and invalidate sessions
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '409':
+          $ref: '#/components/responses/409'
+        '413':
+          $ref: '#/components/responses/413'
+        '429':
+          $ref: '#/components/responses/429'
+        '500':
+          $ref: '#/components/responses/500'
+        '503':
+          $ref: '#/components/responses/503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailChange'
   /auth/change-password/:
     post:
       operationId: changePassword
@@ -4667,6 +4906,109 @@ components:
       additionalProperties: false
       required:
       - csrf_token
+    RegistrationStatus:
+      type: object
+      properties:
+        open:
+          type: boolean
+        code_issued:
+          type: boolean
+      additionalProperties: false
+      required:
+      - open
+      - code_issued
+    RegistrationInput:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 1
+          writeOnly: true
+        code:
+          type: string
+          minLength: 1
+          writeOnly: true
+      additionalProperties: false
+      required:
+      - username
+      - email
+      - password
+      - code
+      examples:
+      - username: owner
+        email: owner@example.invalid
+        password: EXAMPLE_ONLY
+        code: EXAMPLE_ONLY
+    ForgotPassword:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+      additionalProperties: false
+      required:
+      - email
+      examples:
+      - email: owner@example.invalid
+    ResetInput:
+      type: object
+      properties:
+        uid:
+          type: string
+          format: uuid
+        token:
+          type: string
+          minLength: 1
+          writeOnly: true
+        password:
+          type: string
+          minLength: 1
+          writeOnly: true
+      additionalProperties: false
+      required:
+      - uid
+      - token
+      - password
+      examples:
+      - uid: 11111111-1111-4111-8111-111111111111
+        token: EXAMPLE_ONLY
+        password: EXAMPLE_ONLY
+    FactorChange:
+      type: object
+      properties:
+        password:
+          type: string
+          minLength: 1
+          writeOnly: true
+        otp:
+          type: string
+          minLength: 1
+          writeOnly: true
+          pattern: ^[0-9]{6}$
+        recovery_code:
+          type: string
+          minLength: 1
+          writeOnly: true
+          pattern: ^[a-f0-9]{32}$
+      additionalProperties: false
+      required:
+      - password
+      examples:
+      - password: EXAMPLE_ONLY
+        otp: '123456'
+      oneOf:
+      - required:
+        - otp
+      - required:
+        - recovery_code
     Login:
       type: object
       properties:
@@ -4681,6 +5023,12 @@ components:
           type: string
           pattern: ^[0-9]{6}$
           writeOnly: true
+        recovery_code:
+          type: string
+          pattern: ^[a-f0-9]{32}$
+          writeOnly: true
+      not:
+        required: [otp, recovery_code]
       additionalProperties: false
       required:
       - username
@@ -4691,6 +5039,15 @@ components:
     User:
       type: object
       properties:
+        email:
+          type:
+          - string
+          - 'null'
+          format: email
+        mfa_required:
+          type: boolean
+        mfa_enabled:
+          type: boolean
         id:
           type: string
           format: uuid
@@ -4700,6 +5057,8 @@ components:
         role:
           type: string
           minLength: 1
+        must_change_password:
+          type: boolean
         is_active:
           type: boolean
         permissions:
@@ -4779,6 +5138,10 @@ components:
     NewUser:
       type: object
       properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
         username:
           type: string
           minLength: 1
@@ -4801,6 +5164,10 @@ components:
     UserPatch:
       type: object
       properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
         role_id:
           type: string
           format: uuid
@@ -4980,7 +5347,7 @@ components:
             type: string
             minLength: 1
         group_id:
-          type: string
+          type: [string, "null"]
           format: uuid
         enabled:
           type: boolean
@@ -5028,6 +5395,9 @@ components:
           - online
           - offline
           - unreachable
+        collection_status:
+          type: string
+          enum: [queued, running, succeeded, failed]
         host_key_status:
           type: string
           enum:
@@ -6506,6 +6876,21 @@ components:
       - next
       - previous
       - results
+    EmailChange:
+      type: object
+      properties:
+        password:
+          type: string
+          minLength: 1
+          writeOnly: true
+        email:
+          type: string
+          format: email
+      additionalProperties: false
+      required: [password, email]
+      examples:
+      - password: EXAMPLE_ONLY
+        email: owner@example.invalid
     PasswordChange:
       type: object
       properties:

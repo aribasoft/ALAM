@@ -1,0 +1,46 @@
+---
+- name: Collect Linux facts
+  hosts: managed
+  become: false
+  gather_facts: false
+  tasks:
+    - name: Gather platform and hardware
+      ansible.builtin.setup:
+        gather_subset: ["!all", "min", "hardware", "network"]
+        filter:
+          - ansible_distribution
+          - ansible_distribution_version
+          - ansible_os_family
+          - ansible_kernel
+          - ansible_architecture
+          - ansible_processor_vcpus
+          - ansible_processor
+          - ansible_interfaces
+          - ansible_default_ipv4
+          - ansible_uptime_seconds
+          - ansible_memtotal_mb
+          - ansible_memfree_mb
+    - name: List services where supported
+      ansible.builtin.service_facts:
+      failed_when: false
+    - name: Sample CPU and memory
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3
+          - -c
+          - |
+            import json, time
+            def sample():
+                values = list(map(int, open('/proc/stat').readline().split()[1:9]))
+                return sum(values), values[3] + values[4]
+            total, idle = sample()
+            time.sleep(0.5)
+            end, rest = sample()
+            mem = {s.split(':')[0]: int(s.split()[1]) for s in open('/proc/meminfo')}
+            result = {"memory_percent": round(100 * (1 - mem['MemAvailable']/mem['MemTotal']), 2)}
+            if end > total:
+                result['cpu_percent'] = round(100 * (1 - (rest-idle)/(end-total)), 2)
+            print(json.dumps(result))
+      changed_when: false
+
+- import_playbook: disk_report.yml

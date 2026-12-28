@@ -6,7 +6,7 @@ from redis import Redis, RedisError
 from redis.backoff import NoBackoff
 from redis.retry import Retry
 from rest_framework import serializers
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -62,6 +62,8 @@ class Readiness(Liveness):
 
 
 class Metadata(APIView):
+    permission_classes = (IsAuthenticated,)
+
     @extend_schema(operation_id="meta", responses={200: Meta, 401: Error})
     def get(self, request: Request) -> Response:
         return Response(

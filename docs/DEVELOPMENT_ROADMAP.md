@@ -1,6 +1,6 @@
 # DEVELOPMENT ROADMAP — ALAM
 
-> **M1 in progress.** See the [tracker](../dev-task.md). M2–M7 remain planned.
+> **M4 in review.** See the [tracker](../dev-task.md). M5–M7 remain planned.
 > This roadmap refines the phases in `README.md:355-405` into 7 engineering milestones with acceptance criteria. Task-level breakdown: `DEVELOPMENT_PLAN.md`.
 > **Module mapping (2026-12-27):** milestones are unchanged; this roadmap now maps delivery work to the seven established ALAM modules (MOD-1..MOD-7). See `FEATURE_MATRIX.md` for feature status and `MODULE_ARCHITECTURE.md` for module boundaries.
 
@@ -107,7 +107,7 @@ Health endpoint tests; settings fail-fast test; Celery eager smoke test; fronten
 
 ## Milestone 2 — Authentication and Administration
 
-**Status:** Not started · **Priority:** P0 · **Complexity:** L
+**Status:** In review locally · **Priority:** P0 · **Complexity:** L
 **Modules:** MOD-6 Security & Audit Management (primary); prerequisites for MOD-1 and all modules
 
 ### Objectives
@@ -212,7 +212,7 @@ Unit tests for validators/encryption/targets; API tests with mocked probe; SEC-T
 
 ## Milestone 4 — Ansible Automation
 
-**Status:** Not started · **Priority:** P0 · **Complexity:** XL
+**Status:** In review, [verified locally](ANSIBLE_AUTOMATION.md#11-local-verification) · **Priority:** P0 · **Complexity:** XL
 **Modules:** MOD-2 Ansible Automation Engine (primary); MOD-7 multi-target job model; MOD-6 enforcement; playbook content from MOD-3 (`install_git`) and MOD-1 (read-only playbooks)
 
 ### Objectives
@@ -378,7 +378,7 @@ Unit/API tests for approval and notifications; metrics endpoint permission test;
 Make ALAM deployable through `run.sh`, operable, recoverable, and releasable as `v0.1.0` after all M1–M7 milestones; complete the D-01 first-use flow.
 
 ### Features
-- One-command `run.sh` installer (install/upgrade/repair/status/uninstall, interactive/unattended, idempotent), automatic HTTPS selection, generated secrets and one-time admin credential.
+- One-command `run.sh` installer (install/upgrade/repair/status/uninstall, interactive/unattended, idempotent), automatic HTTPS selection, generated secrets and one-time registration code.
 - Production deployment artifacts: Nginx site config (TLS, headers, static SPA, terminal WebSocket route), systemd units (`alam-api`/gunicorn, `alam-terminal`/Daphne, worker, beat) with sandboxing, logrotate, optional Docker Compose.
 - Release/versioning process (SemVer, CHANGELOG, tags), deployment runbook, rollback, and `v0.1.0` release after M1–M7.
 - Backup script/timer + restore drill executed and recorded; Ops docs validated.
@@ -387,7 +387,7 @@ Make ALAM deployable through `run.sh`, operable, recoverable, and releasable as 
 - Finalize SECURITY.md, CONTRIBUTING.md, CODEOWNERS, issue/PR templates (LICENSE and CLA are already present).
 
 ### Technical requirements
-- systemd units with `User=`, `ProtectSystem=strict`/`NoNewPrivileges` where compatible, `EnvironmentFile=/etc/alam/alam.env`; env file `/etc/alam/alam.env` is `root:alam` 0640 and `/etc/alam` is 0750. The one-time admin password is never persisted there.
+- systemd units with `User=`, `ProtectSystem=strict`/`NoNewPrivileges` where compatible, `EnvironmentFile=/etc/alam/alam.env`; env file `/etc/alam/alam.env` is `root:alam` 0640 and `/etc/alam` is 0750. The one-time registration code is never persisted there.
 - gunicorn `alam-api` binds an internal socket; Daphne `alam-terminal` binds loopback only; Nginx proxies `/api/`, static SPA, and the terminal WebSocket route. `run.sh` uses Let's Encrypt when domain+email are provided and a self-signed certificate otherwise.
 - Release tag + changelog per release; `v0.1.0` only after all M1–M7 gate; upgrade/rollback procedure.
 - Backup timer + offsite copy instructions validated.
@@ -396,7 +396,7 @@ Make ALAM deployable through `run.sh`, operable, recoverable, and releasable as 
 M2–M6.
 
 ### Development tasks
-1. Write `run.sh` + modular shell library and deployment templates in `deployment/nginx/`, `deployment/systemd/`, `deployment/docker/`; implement idempotent install/upgrade/repair/status/uninstall, `--unattended`, root boundary, automatic TLS, secret generation, and one-time admin output.
+1. Write `run.sh` + modular shell library and deployment templates in `deployment/nginx/`, `deployment/systemd/`, `deployment/docker/`; implement idempotent install/upgrade/repair/status/uninstall, `--unattended`, root boundary, automatic TLS, secret generation, and one-time registration code output.
 2. Write install/upgrade/rollback runbooks and validate on fresh Ubuntu 24.04 VM.
 3. Backup script + systemd timer; execute restore drill; record RTO/RPO.
 4. Load/perf test: seed 20 nodes / 100 jobs; measure list endpoints; fix N+1s (assert query counts in tests where useful).
@@ -484,7 +484,7 @@ M7 is also the first verified automatic installation target:
 - Repository-level `scripts/run.sh` or `run.sh` at repository root.
 - Interactive and unattended install modes.
 - Idempotent install, upgrade, repair, status, and uninstall actions.
-- Random secrets and initial administrator credential generation.
+- Random secrets and first Admin registration code issuance.
 - PostgreSQL, Redis, Django migrations, frontend build, Celery, Nginx, TLS, and systemd setup.
 - Final URL and credentials output only after health checks pass.
 - Fresh Ubuntu 24.04 VM install/upgrade/repair/rollback verification.

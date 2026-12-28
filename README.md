@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue.svg" alt="License: Apache 2.0"></a>
-  <a href="docs/CHANGELOG.md"><img src="https://img.shields.io/badge/status-M3%20in%20review-yellow.svg" alt="Status: M3 in review"></a>
+  <a href="docs/CHANGELOG.md"><img src="https://img.shields.io/badge/status-M4%20in%20review-yellow.svg" alt="Status: M4 in review"></a>
   <img src="https://img.shields.io/badge/python-3.12%E2%80%933.14-3776AB.svg" alt="Python 3.12-3.14">
   <img src="https://img.shields.io/badge/node-22.13%2B-5FA04E.svg" alt="Node 22.13+">
   <img src="https://img.shields.io/badge/Django-5.2-092E20.svg" alt="Django 5.2">
@@ -28,13 +28,16 @@
 **Milestone 2 — Authentication & Administration** is implemented locally:
 first-admin registration, login/refresh/logout, RBAC, TOTP MFA, user management, and audit logging, with a React dashboard shell. Backend and frontend test suites and a CI workflow are in place.
 
-**Milestone 3 — Linux server management** is available locally under Servers. General job execution, periodic monitoring and production installation are planned for M4–M7. See the [development roadmap](docs/DEVELOPMENT_ROADMAP.md) and [feature matrix](docs/FEATURE_MATRIX.md) for the exact scope.
+**Milestone 3 — Linux server management** is available locally under Servers.
+
+**Milestone 4 — Ansible automation** is available locally under Playbooks and Jobs, with three playbooks: Install Git, System information and Disk report. The remaining playbooks, browser terminal, approvals, periodic monitoring and production installation are planned for M5–M7. See the [development roadmap](docs/DEVELOPMENT_ROADMAP.md) and [feature matrix](docs/FEATURE_MATRIX.md) for the exact scope.
 
 ---
 
 ## What Is Implemented
 
 - **Linux node management** — node CRUD, groups, encrypted SSH credentials, host-key verification, system inventory collection.
+- **Ansible automation** — reviewed playbook catalog, job launch on servers or groups, per-server results, cancellation and job history.
 - **Authentication & sessions** — first-admin registration via a one-time registration code, JWT access/refresh with rotation and blacklist, logout, forgotten-password recovery flow.
 - **RBAC** — Admin, Operator, and Viewer roles enforced server-side.
 - **Multi-factor authentication** — TOTP enrollment with QR code and recovery-code replacement.
@@ -223,7 +226,7 @@ ALAM/
 | M1 | Project foundation, backend/frontend scaffold, CI | In progress |
 | M2 | Authentication, RBAC, MFA, user admin, audit | Implemented locally, in review |
 | M3 | Linux node management, SSH credentials, inventory | Planned |
-| M4 | Ansible playbook registry and job execution | Planned |
+| M4 | Ansible playbook registry and job execution | In review |
 | M5 | Playbook catalog and browser terminal | Planned |
 | M6 | Monitoring, alerts, approvals, hardening | Planned |
 | M7 | Production deployment, installer, `v0.1.0` | Planned |

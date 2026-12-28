@@ -29,6 +29,18 @@ def handle(exc: Exception, context: dict[str, Any]) -> Response:
     if response is None:
         raise exc
     response.data = envelope(context["request"], response.status_code)
+    if hasattr(exc, "get_codes") and exc.get_codes() == "csrf_failed":
+        response.data["error"]["code"] = "csrf_failed"
+    if hasattr(exc, "get_codes") and exc.get_codes() == "mfa_required":
+        response.data["error"]["code"] = "mfa_required"
+    if response.status_code == 401:
+        response.data["error"]["code"] = "invalid_token"
+    if response.status_code == 400 and isinstance(getattr(exc, "detail", None), dict):
+        response.data["error"]["details"] = {
+            key: value
+            for key, value in getattr(exc, "detail", {}).items()
+            if key in {"password", "username", "email", "role_id", "otp"}
+        }
     return response
 
 

@@ -1,6 +1,6 @@
 # ANSIBLE AUTOMATION — ALAM
 
-> **Status:** Planned (Milestones 4–5 design). No playbook, role, `ansible.cfg`, or runner integration exists in the repository yet.
+> **Status:** M4 is in review with `install_git`, `system_info` and `disk_report`. See [local verification](#11-local-verification). Nine more playbooks are planned for M5.
 > Based on `README.md:47-88`, `README.md:210-216`, and `README.md:320-328`.
 
 ---
@@ -24,9 +24,9 @@ This is the functional and safety specification for how ALAM turns a user's "one
 
 ---
 
-## 3. Playbook library (planned — none exist yet)
+## 3. Playbook library (three implemented, nine planned)
 
-From `README.md:51-64` (names and descriptions are project intent; implementation files are **Planned**):
+From `README.md:51-64` (names and descriptions are project intent; `install_git`, `system_info` and `disk_report` are implemented and the rest are **Planned**):
 
 | Playbook file | Description | Risk | Proposed parameters |
 |---|---|---|---|
@@ -266,3 +266,30 @@ result = ansible_runner.run(
 - [ ] `install_lamp.yml`, `install_nginx.yml`, `install_docker.yml`, `update_system.yml`, `security_update.yml`, `install_git.yml` implemented, idempotent, pass `ansible-lint`.
 - [ ] Each verified on at least Ubuntu 24.04 and Rocky/AlmaLinux 9 (or explicit unsupported-distro failure).
 - [ ] `create_user.yml`, `disable_user.yml`, `configure_ssh.yml`, `system_info.yml`, `disk_report.yml`, `server_backup.yml` implemented and verified.
+
+---
+
+## 11. Local verification
+
+On 2026-12-28 the [automation tests](../backend/tests/test_automation.py) ran `install_git` twice against a disposable Ubuntu 24.04 container without Git. The first run reported one change and the second reported none. `system_info` and `disk_report` then ran with zero changes. The container listened only on loopback, and its host fingerprint came from the container console.
+
+| Playbook | Job ID | Changed |
+|---|---|---|
+| install_git | 9dd83087-8c69-44a0-9826-405318ad73f7 | 1 |
+| install_git | 32f35a00-d034-4a1f-a262-2769fb0fe88c | 0 |
+| system_info | 7e6f6d5d-1ffb-483c-b5c4-a3ce872c1047 | 0 |
+| disk_report | db0e4f4a-ed2e-4a87-93a3-1ad04cbd9e44 | 0 |
+
+A separate browser run used the API, a Celery worker and the same container. An Admin registered the server, synced the catalog and enabled Install Git. An Operator launched it, watched it finish, then cancelled a second run. A Viewer could read jobs at 390 px but had no launch, cancel or catalog controls.
+
+Automated tests cover path traversal and symlinks (SEC-T08), parameter rejection (SEC-T10), target limits (SEC-T11), log output shown as text (SEC-T13), and changes to the playbook, endpoint, credential, server or user before a job starts (SEC-T19). They also cover competing workers, partial failure, stale jobs, queue failure and the log size cap. Cancellation and timeout run real Ansible against an unresponsive server and confirm that no process or private file remains.
+
+**Current limits**
+
+- Job logs contain status changes and per-server totals. Raw Ansible output is not stored, which keeps secrets out of logs but means a failed task must be diagnosed on the server or by rerunning it.
+- High and critical playbooks cannot run until M6 adds approvals.
+- Stale job recovery needs Celery beat. Run `uv run celery -A config beat` from backend beside the worker.
+- `install_git` does not refresh the package index. A server with no index needs `apt-get update` first.
+- `install_git` is not yet verified on Rocky Linux or on a full VM.
+
+To repeat the lab test, set M4_LAB_KEY to a disposable private key path, M4_PORT to the loopback SSH port and M3_FP_ubuntu to the console fingerprint. The client needs an alam account with passwordless sudo. Run `uv run pytest tests/test_automation.py -k install_lab` from backend. It is skipped when M4_LAB_KEY is absent.

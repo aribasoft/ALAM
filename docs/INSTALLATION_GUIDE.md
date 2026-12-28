@@ -280,11 +280,11 @@ The installer will:
 - Verify Ubuntu 24.04, sudo, architecture, ports, memory, and disk.
 - Install PostgreSQL, Redis, Python, Nginx, and required build/runtime packages.
 - Create the ALAM service account, `alam` group, and directories.
-- Generate database, Django, JWT, and master-key secrets, and create the first administrator with a one-time password (stored only as an Argon2 hash).
+- Generate database, Django, JWT and master-key secrets. Configure the [dashboard origin and SMTP](CONFIGURATION.md#password-reset-email) for the API and worker.
 - Build the frontend and run backend migrations/playbook catalog sync.
 - Configure systemd `alam-api` (gunicorn), `alam-terminal` (Daphne), worker, and beat services plus Nginx.
 - Configure HTTPS automatically: Let's Encrypt when a domain and email are supplied, otherwise a self-signed certificate for the hostname/IP.
-- Run health checks and print the dashboard URL; print the one-time administrator password only here, once.
+- After health checks print the dashboard URL and one-time registration code. Preserve any existing Admin on reruns.
 
 The command contract (D-05) is:
 
@@ -301,6 +301,6 @@ sudo ./run.sh --uninstall --purge-data
 
 Install, upgrade, repair, and uninstall require root; only `--status` is unprivileged. `--unattended` takes all values as flags and never prompts. Reruns are idempotent and preserve existing secrets, the database, and the administrator. A failed install exits non-zero and can be resumed by rerunning. Upgrade backs up before migrating and documents rollback; uninstall preserves the database and keys unless `--purge-data` is explicit.
 
-Secrets are never printed in normal installer logs. The installer writes `/etc/alam/alam.env` as `root:alam` with mode `0640` (directory `/etc/alam` mode `0750`). The initial administrator password is never written to that file or stored in plaintext in the database; it is printed once to the installing terminal and must be changed after first login. Provide a separate master-key backup instruction.
+Secrets are never printed in normal installer logs. The installer writes `/etc/alam/alam.env` as `root:alam` with mode `0640` (directory `/etc/alam` mode `0750`). For the current M2 implementation, run `python manage.py registration_code` in the configured backend environment. Open `/register` on the dashboard within 30 minutes to choose the first Admin password, then use `/login`. Provide a separate master-key backup instruction.
 
 Manual sections below remain as a troubleshooting and deployment reference until `run.sh` is implemented and verified.

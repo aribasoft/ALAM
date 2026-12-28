@@ -1,6 +1,6 @@
 # DEVELOPMENT PLAN — ALAM
 
-> **M1 in progress.** See the [tracker](../dev-task.md) for current status. M2–M7 are planned.
+> **M4 in review.** See the [tracker](../dev-task.md) for current status. M5–M7 are planned.
 > Use this to open issues per task. Task IDs: `M<milestone>-T<number>`. Every task should list its ID in the PR/commit body for traceability.
 
 ---
@@ -57,6 +57,8 @@ See the [working prototype scope](PROTOTYPE.md) for the first lab demonstration 
 | M2-T11 | Frontend: Users admin page + Audit read page | P1 | 5h | M2-T06, T07 |
 | M2-T12 | Frontend tests: login form, protected route redirect, role gating | P0 | 3h | M2-T10 |
 | M2-T13 | Update `API_DOCUMENTATION.md` + `AUTHENTICATION_AND_RBAC.md` statuses; wire audit into all new mutations | P0 | 2h | M2-T07 |
+
+**Additional M2 acceptance checks before M3.** Verify first Admin registration, concurrent registration denial, login redirect, user creation with temporary passwords, recovery emails, one-use reset links, session revocation and MFA management. See [tests](../backend/tests/test_registration.py) and [setup](DEVELOPMENT_SETUP.md).
 
 ---
 
@@ -170,8 +172,8 @@ See the [working prototype scope](PROTOTYPE.md) for the first lab demonstration 
 | M7-T10 | Final dependency audit; SECURITY_CHECKLIST sign-off; docs verification sweep (remove/confirm "Not Yet Verified") | P0 | 4h | all M7 |
 | M7-T11 | Create root `run.sh` and modular `scripts/lib/*.sh` installer library | P0 | 8h | M7-T03 |
 | M7-T12 | Implement OS/package/PostgreSQL/Redis/Django migration/frontend/systemd/Nginx phases | P0 | 12h | M7-T11 |
-| M7-T13 | Generate and persist Django/JWT/PostgreSQL/master secrets in `/etc/alam/alam.env` (`root:alam`, 0640); never store the initial admin password there | P0 | 6h | M7-T12 |
-| M7-T14 | Generate initial admin account with Argon2-hashed one-time password; print final URL and credential once only after health checks | P0 | 4h | M7-T13 |
+| M7-T13 | Generate and persist Django/JWT/PostgreSQL/master secrets in `/etc/alam/alam.env` (`root:alam`, 0640); never store the registration code there | P0 | 6h | M7-T12 |
+| M7-T14 | Issue the one-time registration code and dashboard URL after health checks on fresh installations | P0 | 4h | M7-T13 |
 | M7-T15 | Implement `run.sh` root boundary, `--install`, `--upgrade`, `--repair`, `--status` (no sudo), `--uninstall`, `--purge-data`, `--unattended`, and idempotent reruns | P0 | 8h | M7-T12 |
 | M7-T16 | Automatic HTTPS selection: Let's Encrypt with domain+email, otherwise self-signed for the configured host/IP; always serve HTTPS | P0 | 6h | M7-T12 |
 | M7-T17 | Validate install/upgrade/repair/rollback on fresh Ubuntu 24.04 VM, including non-interactive and rerun cases | P0 | 10h | M7-T14,T15,T16 |

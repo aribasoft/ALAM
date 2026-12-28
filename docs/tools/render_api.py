@@ -62,7 +62,7 @@ def request_for(path, method, op):
         schema = op["requestBody"]["content"]["application/json"]["schema"]["$ref"].split("/")[-1]
         example = SCHEMAS[schema]["examples"][0]
         raw = json.dumps(example, indent=2)
-        for name in ("password", "current_password", "new_password", "otp", "private_key"):
+        for name in ("password", "current_password", "new_password", "otp", "private_key", "code", "token"):
             if '"' + name + '":' in raw:
                 raw = re.sub('("' + name + '": )"[^"]+"', r'\1"' + variable(name) + '"', raw)
         req["body"] = {"mode": "raw", "raw": raw, "options": {"raw": {"language": "json"}}}
@@ -78,11 +78,11 @@ def request_for(path, method, op):
 
 def artifacts():
     endpoints = ["# REST endpoint matrix", "",
-                 "Design only. Paths are relative to `/api/v1`. OPS and Future items follow M7. A dash means no JSON body. See [errors](API_ERROR_CODES.md) and [permissions](API_PERMISSION_MATRIX.md).", "",
+                 "M1–M3 implemented locally. Later stages planned. Paths are relative to `/api/v1`. OPS and Future items follow M7. A dash means no JSON body. See [errors](API_ERROR_CODES.md) and [permissions](API_PERMISSION_MATRIX.md).", "",
                  "| Stage | Method and path | Operation | Request | Success |",
                  "|---|---|---|---|---|"]
     permissions = ["# REST permission matrix", "",
-                   "Design only. Roles are default eligibility. Require every grant joined by + and apply [resource restrictions](API_SECURITY.md) on every call. A granted Operator has an explicit terminal grant. An auditor Viewer needs the audit variant. An independent Admin cannot be the job creator. See [socket controls](WEBSOCKET_EVENTS.md).", "",
+                   "M1–M3 implemented locally. Later stages planned. Roles are default eligibility. Require every grant joined by + and apply [resource restrictions](API_SECURITY.md) on every call. A granted Operator has an explicit terminal grant. An auditor Viewer needs the audit variant. An independent Admin cannot be the job creator. See [socket controls](WEBSOCKET_EVENTS.md).", "",
                    "| Method and path | Required grants or authentication | Eligible roles | Additional conditions |",
                    "|---|---|---|---|"]
     seen = set()

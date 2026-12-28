@@ -14,14 +14,14 @@
 | Backend framework | Django | 5.2.20 | Implemented locally | M1 |
 | REST API | Django REST Framework | 3.18.3 | Implemented locally | M1 |
 | API schema | `drf-spectacular` (OpenAPI 3) | 0.30.0 | Implemented locally | M1 |
-| Auth | SimpleJWT | 5.5.1 | Bearer validation only | M1–M2 |
+| Auth | SimpleJWT and PyOTP | 5.5.1 and 2.12.5 | Local login, rotation and TOTP | M1–M2 |
 | Database | PostgreSQL | 16 | Implemented locally | M1 |
 | DB driver | `psycopg` (v3) | 3.3.11 | Implemented locally | M1 |
 | Background jobs | Celery | 5.7.0 | Implemented locally | M1 |
 | Broker / cache | Redis | 7 | Implemented locally | M1 |
 | WebSocket / ASGI | Django Channels + Daphne | pin together with Django | Proposed for browser terminal (D-07/D-10) | M5 |
 | Terminal SSH | `asyncssh` | to pin | Proposed for browser terminal (D-07/D-10) | M5 |
-| Automation | `ansible-core` + `ansible-runner` | pin together | README only ("Ansible Core", "Ansible Runner") | M3/M4 |
+| Automation | `ansible-core` + `ansible-runner` | 2.21.7 + 2.4.2 | Verified locally with Paramiko 5.1.0 | M3/M4 |
 | Frontend framework | React | 19.3.1 | Implemented locally | M1 |
 | Frontend language | TypeScript | 5.9.3 | Implemented locally | M1 |
 | Build tool | Vite | 8.4.6 | Implemented locally | M1 |

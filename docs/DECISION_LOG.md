@@ -11,7 +11,7 @@ The MVP acceptance flow is:
 
 1. Run `sudo ./run.sh` on an Ubuntu 24.04 Master Node.
 2. ALAM installs dependencies and starts the platform.
-3. An administrator logs in with a generated first-run credential.
+3. The first Admin registers using the server code, then signs in.
 4. The administrator registers an Ubuntu client, independently verifies its host key and configures separate automation and terminal credentials per D-11.
 5. The client shows node identity, status, CPU, RAM, disk, uptime, and OS facts.
 6. The administrator opens a policy-controlled browser terminal to the client.
@@ -89,7 +89,7 @@ A repository-level `run.sh` is the primary first-install experience:
 - `--unattended` accepts all required values as flags and never prompts. A failure exits non-zero and leaves a safe, rerunnable state; rerunning resumes configuration.
 - Upgrade backs up before migrating and supports rollback to the previous application release and database dump as described in `RELEASE_AND_DEPLOYMENT.md`.
 - Uninstall stops/removes ALAM services and application files but preserves the database and `/etc/alam` keys unless `--purge-data` is passed explicitly.
-- It must generate a strong initial admin password once, display it only on the terminal after health checks, and never persist it in plaintext in env files or the database.
+- Issue a single-use first Admin registration code only after health checks on an uninitialized installation.
 - It must store runtime secrets outside Git.
 - It must generate and print the final dashboard URL only after health checks pass.
 - It must support Ubuntu Server 24.04 as the initial target.
@@ -117,14 +117,14 @@ The installer generates:
 - JWT signing material if a separate key is used
 - `ALAM_MASTER_KEY`
 - PostgreSQL password
-- Initial administrator password (transient; see below)
+- First registration code (transient)
 
 Generated values must:
 
 - Not be committed to Git.
 - Persist in `/etc/alam/alam.env`, owned `root:alam` with mode `0640`; `/etc/alam` is `0750`. Only root and the `alam` service group can read the file. Service units use `User=alam` and `EnvironmentFile=/etc/alam/alam.env`.
-- The initial administrator password is generated once, written only as an Argon2 hash to the database, printed once to the installing terminal, and never stored in `/etc/alam/alam.env`, logs, or plaintext database fields. It is a one-time credential; the administrator changes it after first login.
-- Be displayed once at initial setup and not be placed in normal application logs.
+- Print the registration code once in the installing terminal. Store only a keyed digest. The first Admin chooses a password in the browser. Store only the Argon2 hash.
+- Keep service secrets out of terminal output and logs.
 - Be backed up according to `BACKUP_AND_RECOVERY.md` (the env file and database are security-sensitive and encrypted/protected in backup storage).
 
 ## D-07 — Interactive terminal transport

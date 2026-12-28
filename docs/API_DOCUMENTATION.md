@@ -1,7 +1,7 @@
 # API DOCUMENTATION — ALAM
 
-> **Partially implemented.** M1 liveness, readiness and authenticated metadata have local contract tests. JWT issuance starts in M2.
-> Other operations remain planned. See the [runtime routes](../backend/config/urls.py).
+> **Partially implemented.** M1 through M3 routes are implemented locally. See [account routes](../backend/authentication/urls.py) and [tests](../backend/tests/test_auth.py).
+> M4 and later operations remain planned. See the [runtime routes](../backend/config/urls.py).
 > Base path `/api/v1/` uses JSON. Protected routes require a Bearer access token.
 
 ---
@@ -85,6 +85,13 @@ See `AUTHENTICATION_AND_RBAC.md` for token policy.
 | Method | Path | Auth | Description |
 |---|---|---|---|
 | GET | `/api/v1/auth/csrf/` | public | Bootstrap CSRF cookie and header value |
+| GET | `/api/v1/auth/register/` | public | Check first-run availability and whether an unexpired code exists |
+| POST | `/api/v1/auth/register/` | CSRF | Consume the registration code, create the first Admin and return 201 without a login |
+| POST | `/api/v1/auth/forgot-password/` | CSRF | Queue recovery email if eligible. Return 202 without disclosing membership |
+| POST | `/api/v1/auth/reset-password/` | CSRF | Submit uid, token and password. Return 204 and revoke sessions |
+| POST | `/api/v1/auth/change-email/` | access | Require current password and recent step-up if enrolled. Revoke sessions |
+| POST | `/api/v1/auth/mfa/recovery-codes/` | access | Replace recovery codes with password and fresh factor |
+| POST | `/api/v1/auth/mfa/disable/` | access | Require password and fresh factor. Sign out everywhere if policy allows |
 | POST | `/api/v1/auth/token/` | CSRF | Obtain access + refresh tokens (username + password, optional TOTP) |
 | POST | `/api/v1/auth/token/refresh/` | refresh cookie + CSRF | Rotate refresh token, get new access token |
 | POST | `/api/v1/auth/logout/` | access + refresh cookie + CSRF | Blacklist refresh token |
@@ -114,7 +121,7 @@ Content-Type: application/json
 
 ADR-001 requires CSRF checks for login, refresh and logout. Send refresh tokens only via Secure, HttpOnly, SameSite=Strict cookies and clear on logout.
 
-`otp` is required when the user has MFA enabled. Failure always returns the same generic 401 message with rate limiting (no username enumeration).
+For MFA accounts, supply exactly one of `otp` (six digits) or `recovery_code` (32 lowercase hexadecimal characters). A successful recovery consumes the code. The user field `must_change_password` restricts a reset account to self-profile, password change and logout until the password is replaced. Failure always returns the same generic 401 message with rate limiting (no username enumeration).
 
 ---
 
@@ -123,10 +130,10 @@ ADR-001 requires CSRF checks for login, refresh and logout. Send refresh tokens 
 | Method | Path | Permission | Description |
 |---|---|---|---|
 | GET | `/api/v1/users/` | `user:read` | List users |
-| POST | `/api/v1/users/` | `user:create` | Create user |
+| POST | `/api/v1/users/` | `user:create` | Create user with role and temporary password. Supply email for recovery |
 | GET | `/api/v1/users/{id}/` | `user:read` | Retrieve user |
 | PATCH | `/api/v1/users/{id}/` | `user:update` | Update user (not password) |
-| DELETE | `/api/v1/users/{id}/` | `user:delete` | Deactivate/delete user (self-delete blocked) |
+| DELETE | `/api/v1/users/{id}/` | `user:delete` | Deactivate user and revoke logins (self-delete blocked) |
 | POST | `/api/v1/users/{id}/set-password/` | `user:update` | Admin password reset (forces change on next login) |
 | GET | `/api/v1/roles/` | `user:read` | List roles and permissions |
 
@@ -138,18 +145,18 @@ Roles/permission matrix: `AUTHENTICATION_AND_RBAC.md`.
 
 | Method | Path | Permission | Description | Status |
 |---|---|---|---|---|
-| GET | `/api/v1/nodes/` | `node:read` | List nodes (filters: `status`, `group`, `tag`, `os_family`, `search`) | Planned M3 |
-| POST | `/api/v1/nodes/` | `node:create` | Register node (+ encrypted credential) | Planned M3 |
-| GET | `/api/v1/nodes/{id}/` | `node:read` | Node details (no key material) | Planned M3 |
-| PATCH | `/api/v1/nodes/{id}/` | `node:update` | Update metadata | Planned M3 |
-| DELETE | `/api/v1/nodes/{id}/` | `node:delete` | Delete (409 if active jobs) | Planned M3 |
-| POST | `/api/v1/nodes/{id}/test-connection/` | `node:execute` | Queue probe, return 202 and probe_id | Planned M3 |
-| POST | `/api/v1/nodes/{id}/credentials/` | `credential:write` | Replace automation key (write-only) | Planned M3 |
-| POST | `/api/v1/nodes/{id}/collect-info/` | `node:execute` | Enqueue `system_info` inventory job | Planned M3 |
-| GET | `/api/v1/nodes/{id}/metrics/` | `metrics:read` + `node:read` | Latest inventory snapshot (OS, CPU, RAM, disk, uptime) | Planned M3/M6 |
-| GET | `/api/v1/node-groups/` | `node:read` | List groups | Planned M3 |
-| POST | `/api/v1/node-groups/` | `node:update` | Create group | Planned M3 |
-| PATCH/DELETE | `/api/v1/node-groups/{id}/` | `node:update` / `node:delete` | Update/delete group | Planned M3 |
+| GET | `/api/v1/nodes/` | `node:read` | List nodes (filters: `status`, `group`, `tag`, `os_family`, `search`) | Local M3 |
+| POST | `/api/v1/nodes/` | `node:create` | Register node (+ encrypted credential) | Local M3 |
+| GET | `/api/v1/nodes/{id}/` | `node:read` | Node details (no key material) | Local M3 |
+| PATCH | `/api/v1/nodes/{id}/` | `node:update` | Update metadata | Local M3 |
+| DELETE | `/api/v1/nodes/{id}/` | `node:delete` | Delete (409 if active jobs) | Local M3 |
+| POST | `/api/v1/nodes/{id}/test-connection/` | `node:execute` | Queue probe, return 202 and probe_id | Local M3 |
+| POST | `/api/v1/nodes/{id}/credentials/` | `credential:write` | Replace automation key (write-only) | Local M3 |
+| POST | `/api/v1/nodes/{id}/collect-info/` | `node:execute` | Enqueue `system_info` inventory job | Local M3 |
+| GET | `/api/v1/nodes/{id}/metrics/` | `metrics:read` + `node:read` | Latest inventory snapshot (OS, CPU, RAM, disk, uptime) | Local M3, periodic M6 planned |
+| GET | `/api/v1/node-groups/` | `node:read` | List groups | Local M3 |
+| POST | `/api/v1/node-groups/` | `node:update` | Create group | Local M3 |
+| PATCH/DELETE | `/api/v1/node-groups/{id}/` | `node:update` / `node:delete` | Update/delete group | Local M3 |
 
 #### Trust actions under `/api/v1/nodes/{id}/`
 
@@ -157,7 +164,7 @@ Roles/permission matrix: `AUTHENTICATION_AND_RBAC.md`.
 |---|---|---|
 | `host-key/discover/` | `node:verify_host` | Collect candidate ID, algorithm and fingerprint without client authentication |
 | `host-key/confirm/` | `node:verify_host` | Match candidate ID and independently supplied fingerprint against current endpoint. Reject stale or mismatched candidates with 409 |
-| `terminal-credentials/` | `credential:terminal_write` | Set distinct restricted user and write-only key per D-11 |
+| `terminal-credentials/` | `credential:terminal_write` | M5 planned. Set distinct restricted user and write-only key per D-11 |
 
 Creation with a credential also requires `credential:write`. Reject unverified probes, jobs and terminals. Metadata edits cannot set trust or credentials.
 
@@ -203,7 +210,7 @@ Content-Type: application/json
 }
 ```
 
-The response **never** includes `private_key`.
+Poll server details for optional `collection_status` after a collection request and read the latest successful metrics. PATCH accepts a null group_id to ungroup a server. The response **never** includes `private_key`.
 
 ### 5.2 Probe result
 
@@ -215,7 +222,7 @@ Poll `GET /api/v1/probes/{id}/` with `node:execute` for the target. The pending 
   "status": "online",
   "latency_ms": 42,
   "host_key_fingerprint": "SHA256:…",
-  "checks": { "tcp": "ok", "auth": "ok", "host_key": "ok", "python3": "ok", "sudo": "warn" },
+  "checks": { "tcp": true, "auth": true, "host_key": true, "python3": true, "sudo": false },
   "error": null,
   "checked_at": "2026-12-27T10:01:00Z"
 }

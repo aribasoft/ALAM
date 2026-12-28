@@ -15,11 +15,11 @@ from dotenv import dotenv_values
 from drf_spectacular.generators import SchemaGenerator
 from jsonschema import Draft202012Validator
 from redis import Redis, RedisError
-from rest_framework_simplejwt.tokens import AccessToken
 
 from api.middleware import SafeLog
 from api.tasks import smoke
-from authentication.models import User
+from authentication.models import LoginSession, Role, User
+from authentication.security import issue
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = yaml.safe_load((ROOT / "docs/OPENAPI.yaml").read_text())
@@ -76,9 +76,13 @@ def test_denied(client, url, status):
 
 @pytest.mark.django_db
 def test_meta(client):
-    user = User.objects.create_user(username="demo", email="demo@example.invalid")
+    user = User.objects.create_user(
+        username="demo",
+        role=Role.objects.get(name="Viewer"),
+        email="demo@example.invalid",
+    )
     assert isinstance(user.pk, UUID)
-    token = AccessToken.for_user(user)
+    token, _ = issue(user, LoginSession(user=user))
     response = client.get("/api/v1/meta/", HTTP_AUTHORIZATION=f"Bearer {token}")
     assert response.status_code == 200
     validate(response, "Meta")
@@ -87,11 +91,16 @@ def test_meta(client):
 def test_contract():
     actual = SchemaGenerator().get_schema(public=True)["paths"]
     expected = {
-        "/api/v1" + p: op["get"]["operationId"]
-        for p, op in SPEC["paths"].items()
-        if op.get("get", {}).get("x-stage") == "M1"
+        ("/api/v1" + path, method): operation["operationId"]
+        for path, methods in SPEC["paths"].items()
+        for method, operation in methods.items()
+        if operation["x-stage"] in ("M1", "M2", "M3", "M4")
     }
-    assert {p: op["get"]["operationId"] for p, op in actual.items()} == expected
+    assert {
+        (path, method): op["operationId"]
+        for path, methods in actual.items()
+        for method, op in methods.items()
+    } == expected
 
 
 def test_eager(settings):
@@ -147,6 +156,9 @@ def test_prod(bad):
         "ALAM_MASTER_KEY": secrets.token_hex(32),
         "POSTGRES_PASSWORD": secrets.token_hex(),
         "DJANGO_CSRF_TRUSTED_ORIGINS": "https://example.invalid",
+        "ALAM_PUBLIC_URL": "https://example.invalid",
+        "EMAIL_HOST": "mail.example.invalid",
+        "DEFAULT_FROM_EMAIL": "noreply@alam.test",
     }
     if bad:
         env[bad] = "true" if bad == "DJANGO_DEBUG" else ""

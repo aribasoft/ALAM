@@ -1,4 +1,5 @@
 from os import environ
+from urllib.parse import urlsplit
 
 from django.core.exceptions import ImproperlyConfigured
 
@@ -43,3 +44,20 @@ except ValueError:
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+
+origin = urlsplit(base.ALAM_PUBLIC_URL)
+if (
+    origin.scheme != "https"
+    or not origin.hostname
+    or origin.username
+    or origin.path
+    or origin.query
+    or origin.fragment
+    or not base.EMAIL_HOST
+    or not base.EMAIL_USE_TLS
+    or "example.invalid" in base.DEFAULT_FROM_EMAIL
+):
+    raise ImproperlyConfigured(
+        "Set ALAM_PUBLIC_URL to the HTTPS dashboard origin and configure SMTP with STARTTLS and DEFAULT_FROM_EMAIL"
+    )

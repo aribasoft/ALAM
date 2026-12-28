@@ -1,7 +1,7 @@
 # FEATURE MATRIX — ALAM
 
 > **Status:** Feature reconciliation (factual status as of 2026-12-28).
-> **Repository reality:** no backend, frontend, Ansible playbook, deployment file, CI workflow, or test exists yet (evidence: `PROJECT_AUDIT.md`). Therefore **no requirement is IMPLEMENTED or PARTIALLY IMPLEMENTED**; each is **DOCUMENTED / NOT IMPLEMENTED** (vision + design documented, no code) or **PLANNED** (future/deferred item). All verification statuses are **NOT VERIFIED** until code and lab runs exist.
+> **Current implementation** follows the [M1–M3 tracker](../dev-task.md). Later milestones retain their design status.
 > **Purpose:** reconcile the original product vision (`README.md`; historical archive `idea.md`), the existing design documents, and the seven established ALAM modules including the server operations priorities. Module boundaries and communication: `MODULE_ARCHITECTURE.md`. Milestones: `DEVELOPMENT_ROADMAP.md`.
 
 ---
@@ -39,7 +39,7 @@
 The MVP is now defined as a complete first-use flow:
 
 1. Run `sudo ./run.sh` on an Ubuntu 24.04 Master Node.
-2. ALAM installs dependencies, generates secrets, creates the initial admin, and prints the dashboard URL.
+2. ALAM installs dependencies, generates secrets, prints the registration code and dashboard URL, and accepts the first Admin registration.
 3. Register and verify one Linux client through SSH.
 4. View latest CPU, RAM, disk, uptime, OS, network, and service facts.
 5. Open an MFA/RBAC-protected browser terminal to the client.
@@ -75,9 +75,9 @@ The [product priorities](../README.md#7-server-operations-priorities) rank user 
 
 | ID | Established module | Vision anchor (`README.md`) | Primary milestones | Code today | Overall status |
 |---|---|---|---|---|---|
-| MOD-1 | Centralized Linux Server Management (Node Manager) | Key Features → 2. Linux Node Management; Architecture → Master/Client Nodes | M2 (prereq.), M3, M4 (delete guard/consumption) | None | DOCUMENTED / NOT IMPLEMENTED · NOT VERIFIED |
-| MOD-2 | Ansible Automation Engine | Key Features → 3. Ansible Playbook Library, 4. One-Click Automation, 5. Execution History | M1 (skeleton), M4 | None | DOCUMENTED / NOT IMPLEMENTED · NOT VERIFIED |
-| MOD-3 | Application Installation Manager | Key Features → 3. Playbook Library (install playbooks); Initial MVP | M4 (first E2E install `install_git`), M5 | None | DOCUMENTED / NOT IMPLEMENTED · NOT VERIFIED |
+| MOD-1 | Centralized Linux Server Management (Node Manager) | Key Features → 2. Linux Node Management; Architecture → Master/Client Nodes | M2 (prereq.), M3, M4 (delete guard/consumption) | [Verification](LINUX_SERVER_MANAGEMENT.md#local-verification) | PARTIALLY IMPLEMENTED |
+| MOD-2 | Ansible Automation Engine | Key Features → 3. Ansible Playbook Library, 4. One-Click Automation, 5. Execution History | M1 (skeleton), M4 | [Verification](ANSIBLE_AUTOMATION.md#11-local-verification) | PARTIALLY IMPLEMENTED |
+| MOD-3 | Application Installation Manager | Key Features → 3. Playbook Library (install playbooks); Initial MVP | M4 (first E2E install `install_git`), M5 | [Verification](ANSIBLE_AUTOMATION.md#11-local-verification) | PARTIALLY IMPLEMENTED |
 | MOD-4 | Server Monitoring | Key Features → 1. Centralized Dashboard, 6. Infrastructure Monitoring; Technology Stack (Prometheus + Grafana) | M3 (on-demand facts/summary), M6 | None | DOCUMENTED / NOT IMPLEMENTED · NOT VERIFIED |
 | MOD-5 | Configuration Management | Key Features → 3. Playbook Library (updates, users, SSH, backup); Development Roadmap → Phase 6 (scheduled automation, automated backups) | M5; scheduled automation M6+ (PLANNED) | None | DOCUMENTED / NOT IMPLEMENTED · NOT VERIFIED |
 | MOD-6 | Security & Audit Management | Security; Development Roadmap → Phase 5, Phase 6 (Wazuh) | M1–M4, M6, M7; Wazuh Post-M7 | None | DOCUMENTED / NOT IMPLEMENTED · NOT VERIFIED |
@@ -95,18 +95,18 @@ The [product priorities](../README.md#7-server-operations-priorities) rank user 
 
 | ID | Requirement | Vision source | Design baseline | Milestone | Status | Release |
 |---|---|---|---|---|---|---|
-| MOD-1-F1 | Register, update, disable, and remove Linux servers (name, hostname, IP, SSH port/user, group, tags) | `README.md` → Key Features 2. Linux Node Management | `LINUX_SERVER_MANAGEMENT.md` §§2, 5; `DATABASE_DESIGN.md`; tasks M3-T01/T04/T05 | M3 | DOCUMENTED / NOT IMPLEMENTED | MVP (node registration) |
-| MOD-1-F2 | Test SSH connectivity (TCP, key auth, host key, `python3`, sudo availability; timeout; latency/error) | `README.md` → Key Features 2 ("Test SSH connectivity") | `LINUX_SERVER_MANAGEMENT.md` §3.3; M3-T06 | M3 | DOCUMENTED / NOT IMPLEMENTED | MVP |
-| MOD-1-F3 | Host-key fingerprint confirmation and verification; mismatch blocks connection and is audited | `README.md` → Security ("Encrypted communication") | `LINUX_SERVER_MANAGEMENT.md` §3.2; `SECURITY_ARCHITECTURE.md`; M3-T07 | M3 | DOCUMENTED / NOT IMPLEMENTED | MVP |
-| MOD-1-F4 | SSH credentials: key-based auth, write-only API, envelope-encrypted at rest, rotation/re-encryption | `README.md` → Security ("SSH key-based authentication", "Secure credential storage") | `LINUX_SERVER_MANAGEMENT.md` §3.1; `CONFIGURATION.md`; M3-T02/T03 | M3 | DOCUMENTED / NOT IMPLEMENTED | MVP |
-| MOD-1-F5 | Node groups/tags and target resolution (node IDs ∪ group nodes, disabled excluded, deduplicated) | `README.md` → Key Features 2 ("Organize servers into groups") | `LINUX_SERVER_MANAGEMENT.md` §6; M3-T01/T08 | M3 | DOCUMENTED / NOT IMPLEMENTED | MVP (single-target flow uses it; groups release scope) |
-| MOD-1-F6 | On-demand inventory collection via read-only playbooks `system_info.yml` / `disk_report.yml` → `NodeSnapshot` | `README.md` → Key Features 3 (playbook table), 6 (OS/CPU/RAM/disk/uptime/network/services info) | `LINUX_SERVER_MANAGEMENT.md` §4; M3-T09 | M3 | DOCUMENTED / NOT IMPLEMENTED | MVP (basic inventory; shared with MOD-4) |
-| MOD-1-F7 | Dashboard node totals/status computed from stored node state | `README.md` → Key Features 1 ("Total registered… Online and offline server status") | `LINUX_SERVER_MANAGEMENT.md` §7; M3-T10 | M3 | DOCUMENTED / NOT IMPLEMENTED | MVP (presented by MOD-4) |
+| MOD-1-F1 | Register, update, disable, and remove Linux servers (name, hostname, IP, SSH port/user, group, tags) | `README.md` → Key Features 2. Linux Node Management | `LINUX_SERVER_MANAGEMENT.md` §§2, 5; `DATABASE_DESIGN.md`; tasks M3-T01/T04/T05 | M3 | IMPLEMENTED · LOCAL | MVP (node registration) |
+| MOD-1-F2 | Test SSH connectivity (TCP, key auth, host key, `python3`, sudo availability; timeout; latency/error) | `README.md` → Key Features 2 ("Test SSH connectivity") | `LINUX_SERVER_MANAGEMENT.md` §3.3; M3-T06 | M3 | IMPLEMENTED · LOCAL | MVP |
+| MOD-1-F3 | Host-key fingerprint confirmation and verification; mismatch blocks connection and is audited | `README.md` → Security ("Encrypted communication") | `LINUX_SERVER_MANAGEMENT.md` §3.2; `SECURITY_ARCHITECTURE.md`; M3-T07 | M3 | IMPLEMENTED · LOCAL | MVP |
+| MOD-1-F4 | SSH credentials: key-based auth, write-only API, envelope-encrypted at rest, rotation/re-encryption | `README.md` → Security ("SSH key-based authentication", "Secure credential storage") | `LINUX_SERVER_MANAGEMENT.md` §3.1; `CONFIGURATION.md`; M3-T02/T03 | M3 | IMPLEMENTED · LOCAL | MVP |
+| MOD-1-F5 | Node groups/tags and target resolution (node IDs ∪ group nodes, disabled excluded, deduplicated) | `README.md` → Key Features 2 ("Organize servers into groups") | `LINUX_SERVER_MANAGEMENT.md` §6; M3-T01/T08 | M3 | IMPLEMENTED · LOCAL | MVP (single-target flow uses it; groups release scope) |
+| MOD-1-F6 | On-demand inventory collection via read-only playbooks `system_info.yml` / `disk_report.yml` → `NodeSnapshot` | `README.md` → Key Features 3 (playbook table), 6 (OS/CPU/RAM/disk/uptime/network/services info) | `LINUX_SERVER_MANAGEMENT.md` §4; M3-T09 | M3 | IMPLEMENTED · LOCAL | MVP (basic inventory; shared with MOD-4) |
+| MOD-1-F7 | Dashboard node totals/status computed from stored node state | `README.md` → Key Features 1 ("Total registered… Online and offline server status") | `LINUX_SERVER_MANAGEMENT.md` §7; M3-T10 | M3 | IMPLEMENTED · LOCAL | MVP (presented by MOD-4) |
 | MOD-1-F8 | Policy-controlled browser terminal: open/resize/input/close SSH/PTY session, host-key verify, timeout, reconnect, and audit | README browser-terminal plan | `SYSTEM_ARCHITECTURE.md`, `LINUX_SERVER_MANAGEMENT.md`, `SECURITY_ARCHITECTURE.md`, M5-T14..T20 | M5 | DOCUMENTED / NOT IMPLEMENTED | MVP (M5) |
 | MOD-1-F9 | Latest node resource snapshot: CPU, load, RAM, disk, uptime, OS/kernel, network, process count, services | README live-node-information plan | `LINUX_SERVER_MANAGEMENT.md`, `MONITORING_AND_LOGGING.md`, M3-T09/M6-T01 | M3/M6 | DOCUMENTED / NOT IMPLEMENTED | MVP |
 
-- **Actual source-code state:** none. No models, encryption service, probe backend, serializers/views, frontend pages, or playbook files exist.
-- **Missing implementation:** `Node`, `NodeGroup`, `SshCredential`, `NodeSnapshot` models; AES-GCM envelope encryption + rotation command; validators; RBAC-scoped CRUD API with delete guard for active jobs; SSH probe + host-key flow; target resolution service; `system_info.yml`/`disk_report.yml`; dashboard summary endpoint; React node/group screens.
+- **Local sources** include backend/nodes, frontend/src/Nodes.tsx and ansible/playbooks.
+- **Remaining work** includes the M5 browser terminal.
 - **Dependencies:** M1 platform; MOD-6 (RBAC, audit, auth) from M2; client preparation (dedicated SSH account, sudo, Python) per `INSTALLATION_GUIDE.md`; `ALAM_MASTER_KEY`.
 - **Acceptance criteria** (from `DEVELOPMENT_ROADMAP.md` M3 and `LINUX_SERVER_MANAGEMENT.md` §9):
   - [ ] Node/group CRUD via API and UI; invalid hostname/IP/port rejected with field errors.
@@ -125,18 +125,18 @@ The [product priorities](../README.md#7-server-operations-priorities) rank user 
 
 | ID | Requirement | Vision source | Design baseline | Milestone | Status | Release |
 |---|---|---|---|---|---|---|
-| MOD-2-F1 | Centralized predefined playbook library as a server-side registry: catalog sync, hash versioning, admin enable only, path allow-list | `README.md` → Key Features 3. Ansible Playbook Library | `ANSIBLE_AUTOMATION.md` §4; M4-T01/T02 | M4 | DOCUMENTED / NOT IMPLEMENTED | MVP |
-| MOD-2-F2 | Typed playbook parameters and risk levels; disabled/unknown playbooks and invalid params rejected and audited | `README.md` → Key Features 3; Security ("Restricted automation operations") | `ANSIBLE_AUTOMATION.md` §§2–4; M4-T03, M5-T11 | M4/M5 | DOCUMENTED / NOT IMPLEMENTED | MVP |
-| MOD-2-F3 | One-click execution: select server → playbook → review → Execute → backend triggers Ansible Runner → SSH → results in dashboard | `README.md` → Key Features 4. One-Click Automation | `SYSTEM_ARCHITECTURE.md` §7.3; `ANSIBLE_AUTOMATION.md` §5; M4-T04/T05/T06 | M4 | DOCUMENTED / NOT IMPLEMENTED | MVP |
-| MOD-2-F4 | Job lifecycle/state machine (`queued`→`running`→`succeeded`/`failed`/`cancelled`; `pending_approval` and `rejected` added M6), atomic claim, stale-job reconciler, timeout | `README.md` → Security ("Execution timeout and cancellation") | `ANSIBLE_AUTOMATION.md` §5.1; `SYSTEM_ARCHITECTURE.md` §10; M4-T06/T08, M6-T04 | M4 (approval hook M6) | DOCUMENTED / NOT IMPLEMENTED | MVP (approval hook release scope) |
-| MOD-2-F5 | Cancellation: cancel queued/running job; terminate runner process group | `README.md` → Security ("Execution timeout and cancellation") | `ANSIBLE_AUTOMATION.md` §5.2; M4-T07 | M4 | DOCUMENTED / NOT IMPLEMENTED | MVP |
-| MOD-2-F6 | Execution history and reports: job ID, playbook, target(s), status, start/completion time, stdout/stderr, per-host results; logs capped, redacted, text-only viewer | `README.md` → Key Features 5. Execution History | `ANSIBLE_AUTOMATION.md` §6; `MONITORING_AND_LOGGING.md` §3; M4-T06/T09/T12 | M4 | DOCUMENTED / NOT IMPLEMENTED | MVP |
-| MOD-2-F7 | Frontend Playbook Library, job launch dialog (target picker + parameter form), Jobs history, Job detail with polling/log viewer | `README.md` → Key Features 3–5 | `SYSTEM_ARCHITECTURE.md` §6; `ANSIBLE_AUTOMATION.md`; M4-T12/T13 | M4 | DOCUMENTED / NOT IMPLEMENTED | MVP |
-| MOD-2-F8 | Catalog content of all 12 playbooks (files supplied by MOD-1/MOD-3/MOD-5; engine owns metadata/registration only) | `README.md` → Key Features 3 (12 playbooks) | `ANSIBLE_AUTOMATION.md` §3; M4-T11, M5 | M4/M5 | DOCUMENTED / NOT IMPLEMENTED | MVP (`install_lamp`) to release scope (all 12) |
+| MOD-2-F1 | Centralized predefined playbook library as a server-side registry: catalog sync, hash versioning, admin enable only, path allow-list | `README.md` → Key Features 3. Ansible Playbook Library | `ANSIBLE_AUTOMATION.md` §4; M4-T01/T02 | M4 | IMPLEMENTED · LOCAL | MVP |
+| MOD-2-F2 | Typed playbook parameters and risk levels; disabled/unknown playbooks and invalid params rejected and audited | `README.md` → Key Features 3; Security ("Restricted automation operations") | `ANSIBLE_AUTOMATION.md` §§2–4; M4-T03, M5-T11 | M4/M5 | PARTIALLY IMPLEMENTED | MVP |
+| MOD-2-F3 | One-click execution: select server → playbook → review → Execute → backend triggers Ansible Runner → SSH → results in dashboard | `README.md` → Key Features 4. One-Click Automation | `SYSTEM_ARCHITECTURE.md` §7.3; `ANSIBLE_AUTOMATION.md` §5; M4-T04/T05/T06 | M4 | IMPLEMENTED · LOCAL | MVP |
+| MOD-2-F4 | Job lifecycle/state machine (`queued`→`running`→`succeeded`/`failed`/`cancelled`; `pending_approval` and `rejected` added M6), atomic claim, stale-job reconciler, timeout | `README.md` → Security ("Execution timeout and cancellation") | `ANSIBLE_AUTOMATION.md` §5.1; `SYSTEM_ARCHITECTURE.md` §10; M4-T06/T08, M6-T04 | M4 (approval hook M6) | IMPLEMENTED · LOCAL | MVP (approval hook release scope) |
+| MOD-2-F5 | Cancellation: cancel queued/running job; terminate runner process group | `README.md` → Security ("Execution timeout and cancellation") | `ANSIBLE_AUTOMATION.md` §5.2; M4-T07 | M4 | IMPLEMENTED · LOCAL | MVP |
+| MOD-2-F6 | Execution history and reports: job ID, playbook, target(s), status, start/completion time, stdout/stderr, per-host results; logs capped, redacted, text-only viewer | `README.md` → Key Features 5. Execution History | `ANSIBLE_AUTOMATION.md` §6; `MONITORING_AND_LOGGING.md` §3; M4-T06/T09/T12 | M4 | IMPLEMENTED · LOCAL | MVP |
+| MOD-2-F7 | Frontend Playbook Library, job launch dialog (target picker + parameter form), Jobs history, Job detail with polling/log viewer | `README.md` → Key Features 3–5 | `SYSTEM_ARCHITECTURE.md` §6; `ANSIBLE_AUTOMATION.md`; M4-T12/T13 | M4 | IMPLEMENTED · LOCAL | MVP |
+| MOD-2-F8 | Catalog content of all 12 playbooks (files supplied by MOD-1/MOD-3/MOD-5; engine owns metadata/registration only) | `README.md` → Key Features 3 (12 playbooks) | `ANSIBLE_AUTOMATION.md` §3; M4-T11, M5 | M4/M5 | PARTIALLY IMPLEMENTED | MVP (`install_lamp`) to release scope (all 12) |
 | — | Non-goal/constraint: no arbitrary web shell or free-form command execution; registered playbooks only | `README.md` → Security; `PROJECT_OVERVIEW.md` §5 | `ANSIBLE_AUTOMATION.md` §2; `SYSTEM_ARCHITECTURE.md` §8 | M4 | DOCUMENTED / NOT IMPLEMENTED | Invariant from MVP |
 
-- **Actual source-code state:** none. No `ansible/` directory, `Playbook`/job models, Celery task, runner backend, or Playbook/Jobs UI exists.
-- **Missing implementation:** `Playbook`, `ExecutionJob`, `JobTarget`, `JobLog` models; catalog sync command; JSON-schema parameter validation; `ExecutionBackend` + `AnsibleRunnerBackend`; generated inventory/known_hosts; Celery `execute_job`; cancellation; reconciler; jobs/logs API; audit events; frontend pages.
+- **Local sources** include backend/automation, frontend/src/Jobs.tsx and ansible/playbooks.
+- **Remaining work** includes nine M5 playbooks and M6 approvals.
 - **Dependencies:** M1 (Django, Celery, Redis, Ansible skeleton); MOD-1 (nodes, credentials, target resolution); MOD-6 (RBAC/audit, approval from M6); playbook content from MOD-1/MOD-3/MOD-5.
 - **Acceptance criteria** (from `DEVELOPMENT_ROADMAP.md` M4 and `ANSIBLE_AUTOMATION.md` §10):
   - [ ] Catalog sync creates/updates records; new playbooks disabled until enabled; path traversal impossible.
@@ -159,11 +159,11 @@ The [product priorities](../README.md#7-server-operations-priorities) rank user 
 | MOD-3-F1 | `install_lamp.yml` — install Apache, MariaDB, PHP (params incl. secret DB root password) | `README.md` → Key Features 3 (playbook table); M5 catalog | `ANSIBLE_AUTOMATION.md` §3; M5-T04 | M5 | DOCUMENTED / NOT IMPLEMENTED | M5 catalog (optional demo) |
 | MOD-3-F2 | `install_nginx.yml` — install and configure Nginx | `README.md` → Key Features 3 | `ANSIBLE_AUTOMATION.md` §3; M5-T03 | M5 | DOCUMENTED / NOT IMPLEMENTED | Release scope |
 | MOD-3-F3 | `install_docker.yml` — install Docker Engine | `README.md` → Key Features 3 | `ANSIBLE_AUTOMATION.md` §3; M5-T05 | M5 | DOCUMENTED / NOT IMPLEMENTED | Release scope |
-| MOD-3-F4 | `install_git.yml` — install Git (first end-to-end installation playbook) | `README.md` → Key Features 3 | `ANSIBLE_AUTOMATION.md` §3; M4-T11, M5-T02 | M4 (E2E validation), M5 (finalize) | DOCUMENTED / NOT IMPLEMENTED | MVP pipeline validation |
+| MOD-3-F4 | `install_git.yml` — install Git (first end-to-end installation playbook) | `README.md` → Key Features 3 | `ANSIBLE_AUTOMATION.md` §3; M4-T11, M5-T02 | M4 (E2E validation), M5 (finalize) | IMPLEMENTED · LOCAL | MVP pipeline validation |
 | MOD-3-F5 | Shared installation rules: typed params, risk metadata, idempotency, Debian/RHEL family handling, no `curl \| bash`, lint/syntax CI, per-playbook docs | `README.md` → Key Features 3; Technology Stack | `ANSIBLE_AUTOMATION.md` §§2, 3.2; M5-T10/T12/T13 | M5 | DOCUMENTED / NOT IMPLEMENTED | Release scope |
 
-- **Actual source-code state:** none. No `ansible/playbooks/`, roles, parameter schemas, or lab verification records exist.
-- **Missing implementation:** all four install playbooks; shared roles; risk/OS metadata registration; CI lint/syntax gates; Ubuntu 24.04 + Rocky/AlmaLinux 9 lab verification and idempotency evidence.
+- **Actual source-code state:** `install_git.yml` is implemented and verified on an Ubuntu 24.04 container.
+- **Missing implementation:** the other three install playbooks; shared roles; risk/OS metadata registration; CI lint/syntax gates; Ubuntu 24.04 + Rocky/AlmaLinux 9 lab verification and idempotency evidence.
 - **Dependencies:** MOD-2 execution pipeline (M4) and catalog schema; MOD-1 target nodes; MOD-6 RBAC (and approval for High-risk `install_lamp` once M6 lands).
 - **MVP/future boundary:** `install_lamp.yml` is an optional demonstration; Nginx, Docker, and Git are in the catalog/release scope. Apache/MariaDB/PHP are inside LAMP; "databases/packages" in `PROJECT_OVERVIEW.md` refer to LAMP components and `install_git` — no generic package-manager playbook is defined, and none is invented here. Additional installers would be new registered playbooks, not a new module.
 - **Acceptance criteria** (from `DEVELOPMENT_ROADMAP.md` M5 and `ANSIBLE_AUTOMATION.md` §10):
@@ -269,7 +269,7 @@ The [product priorities](../README.md#7-server-operations-priorities) rank user 
 | ID | Requirement | Vision source | Design baseline | Milestone | Status | Release |
 |---|---|---|---|---|---|---|
 | MOD-7-F1 | One Master Node manages multiple Linux client nodes over SSH without a client agent; supported distros Ubuntu/Debian/Rocky/AlmaLinux/RHEL-compatible; MVP target 1 Master + 3 clients | `README.md` → Architecture (Master Node, Client Nodes), Initial MVP | `SYSTEM_ARCHITECTURE.md` §1–2; `INSTALLATION_GUIDE.md`; M3/M4 lab validation | M3–M4, M7 | DOCUMENTED / NOT IMPLEMENTED | MVP |
-| MOD-7-F2 | Organize servers into groups/tags; resolve targets for a job as explicit node IDs ∪ selected groups (disabled excluded, deduplicated) | `README.md` → Key Features 2; Tagline "One Master. Multiple Servers." | `LINUX_SERVER_MANAGEMENT.md` §6; M3-T08 | M3 | DOCUMENTED / NOT IMPLEMENTED | MVP baseline; groups release scope |
+| MOD-7-F2 | Organize servers into groups/tags; resolve targets for a job as explicit node IDs ∪ selected groups (disabled excluded, deduplicated) | `README.md` → Key Features 2; Tagline "One Master. Multiple Servers." | `LINUX_SERVER_MANAGEMENT.md` §6; M3-T08 | M3 | IMPLEMENTED · LOCAL | MVP baseline; groups release scope |
 | MOD-7-F3 | Multi-target execution: one `ExecutionJob` → 1..N `JobTarget` rows, Ansible executed once with `limit` = all resolved targets, per-host results preserved, any host failure → job `failed`, dangerous operations sequential by default | `README.md` → One Master. Multiple Servers.; Key Features 4 | `ANSIBLE_AUTOMATION.md` §7; ADR-006; M4 job model | M4 | DOCUMENTED / NOT IMPLEMENTED | Release scope (design baseline; MVP E2E uses one target) |
 | MOD-7-F4 | Multi-server / fleet automation at scale (e.g., "Install Docker on all Ubuntu servers") — natural-language request mapped to an approved playbook, targets, and parameters, then human approval | `README.md` → AI-Powered Automation — Future Vision; Development Roadmap Phase 6 ("Multi-server automation") | `SYSTEM_ARCHITECTURE.md` §13; README AI steps; approval via MOD-6; target filter via MOD-1/MOD-7 | Post-M7 | PLANNED | Future |
 | MOD-7-F5 | Scale validation: multi-user, multi-server load (20 nodes / 100 jobs seeded, 3 workers; list/dashboard performance; no N+1) | `README.md` → Initial MVP (3 clients); Development Roadmap; `PROJECT_OVERVIEW.md` §9 success criteria | `DEVELOPMENT_ROADMAP.md` M7; `DEVELOPMENT_PLAN.md` M7-T06 | M7 | DOCUMENTED / NOT IMPLEMENTED | Release scope |

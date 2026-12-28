@@ -19,6 +19,8 @@
 
 ## B. Authentication & session
 
+Local M2 evidence is in [test_auth.py](../backend/tests/test_auth.py) and [App.test.tsx](../frontend/src/App.test.tsx). These cover session rotation and reuse, CSRF, token expiry, concurrent Admin deactivation, MFA replay, one-use recovery, access denial, audit immutability and UI routing. Production policy and hosted checks remain open.
+
 - [ ] Passwords hashed with Argon2; validators enforce length/weakness policy.
 - [ ] JWT access tokens short-lived (default 15 min); refresh rotation + blacklist on logout; reuse rejected.
 - [ ] ADR-001 implemented consistently (no tokens in `localStorage` unless ADR explicitly revised).

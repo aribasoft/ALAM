@@ -1,6 +1,6 @@
 # REST endpoint matrix
 
-Design only. Paths are relative to `/api/v1`. OPS and Future items follow M7. A dash means no JSON body. See [errors](API_ERROR_CODES.md) and [permissions](API_PERMISSION_MATRIX.md).
+M1–M3 implemented locally. Later stages planned. Paths are relative to `/api/v1`. OPS and Future items follow M7. A dash means no JSON body. See [errors](API_ERROR_CODES.md) and [permissions](API_PERMISSION_MATRIX.md).
 
 | Stage | Method and path | Operation | Request | Success |
 |---|---|---|---|---|
@@ -8,6 +8,12 @@ Design only. Paths are relative to `/api/v1`. OPS and Future items follow M7. A 
 | M1 | `GET /health/ready/` | Check database and Redis readiness | — | 200 Health |
 | M1 | `GET /meta/` | Read version and flags | — | 200 Meta |
 | M2 | `GET /auth/csrf/` | Obtain CSRF cookie and matching header value | — | 200 Csrf |
+| M2 | `GET /auth/register/` | Check first Admin registration availability | — | 200 RegistrationStatus |
+| M2 | `POST /auth/register/` | Register the first Admin with the server code | RegistrationInput | 201 User |
+| M2 | `POST /auth/forgot-password/` | Request a password reset email | ForgotPassword | 202 — |
+| M2 | `POST /auth/reset-password/` | Consume the reset link and revoke sessions | ResetInput | 204 — |
+| M2 | `POST /auth/mfa/recovery-codes/` | Replace recovery codes after reauthentication | FactorChange | 200 Recovery |
+| M2 | `POST /auth/mfa/disable/` | Disable MFA and revoke sessions after reauthentication | FactorChange | 204 — |
 | M2 | `POST /auth/token/` | Sign in with optional MFA | Login | 200 Access |
 | M2 | `POST /auth/token/refresh/` | Rotate refresh cookie | — | 200 Refresh |
 | M2 | `POST /auth/logout/` | Revoke login and clear cookie | — | 204 — |
@@ -21,6 +27,7 @@ Design only. Paths are relative to `/api/v1`. OPS and Future items follow M7. A 
 | M2 | `PATCH /users/{id}/` | Change role or active state | UserPatch | 200 User |
 | M2 | `DELETE /users/{id}/` | Deactivate user | — | 204 — |
 | M2 | `POST /users/{id}/set-password/` | Force password change at next login | Password | 204 — |
+| M2 | `POST /auth/change-email/` | Change recovery email and invalidate sessions | EmailChange | 204 — |
 | M2 | `POST /auth/change-password/` | Change own password and invalidate sessions | PasswordChange | 204 — |
 | M2 | `GET /roles/` | List roles and permissions | — | 200 RolePage |
 | M2 | `GET /audit-events/` | Search audit records | — | 200 AuditPage |

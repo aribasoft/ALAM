@@ -1,6 +1,6 @@
 # REST permission matrix
 
-Design only. Roles are default eligibility. Require every grant joined by + and apply [resource restrictions](API_SECURITY.md) on every call. A granted Operator has an explicit terminal grant. An auditor Viewer needs the audit variant. An independent Admin cannot be the job creator. See [socket controls](WEBSOCKET_EVENTS.md).
+M1–M3 implemented locally. Later stages planned. Roles are default eligibility. Require every grant joined by + and apply [resource restrictions](API_SECURITY.md) on every call. A granted Operator has an explicit terminal grant. An auditor Viewer needs the audit variant. An independent Admin cannot be the job creator. See [socket controls](WEBSOCKET_EVENTS.md).
 
 | Method and path | Required grants or authentication | Eligible roles | Additional conditions |
 |---|---|---|---|
@@ -8,6 +8,12 @@ Design only. Roles are default eligibility. Require every grant joined by + and 
 | `GET /health/ready/` | `Public` | All | — |
 | `GET /meta/` | `Authenticated` | Admin, Operator, Viewer | — |
 | `GET /auth/csrf/` | `Public` | All | — |
+| `GET /auth/register/` | `Public` | All | — |
+| `POST /auth/register/` | `CSRF` | All | — |
+| `POST /auth/forgot-password/` | `CSRF` | All | — |
+| `POST /auth/reset-password/` | `CSRF` | All | — |
+| `POST /auth/mfa/recovery-codes/` | `Authenticated` | Admin, Operator, Viewer | — |
+| `POST /auth/mfa/disable/` | `Authenticated` | Admin, Operator, Viewer | — |
 | `POST /auth/token/` | `CSRF` | All | — |
 | `POST /auth/token/refresh/` | `Refresh + CSRF` | Cookie holder | — |
 | `POST /auth/logout/` | `Authenticated + CSRF` | Admin, Operator, Viewer | — |
@@ -21,6 +27,7 @@ Design only. Roles are default eligibility. Require every grant joined by + and 
 | `PATCH /users/{id}/` | `user:update` | Admin | Block self-elevation and last Admin demotion. |
 | `DELETE /users/{id}/` | `user:delete` | Admin | Block self-delete and last Admin removal. |
 | `POST /users/{id}/set-password/` | `user:update` | Admin | — |
+| `POST /auth/change-email/` | `Authenticated` | Admin, Operator, Viewer | — |
 | `POST /auth/change-password/` | `Authenticated` | Admin, Operator, Viewer | — |
 | `GET /roles/` | `user:read` | Admin | — |
 | `GET /audit-events/` | `audit:read` | Admin, auditor Viewer | — |

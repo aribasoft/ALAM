@@ -1,27 +1,27 @@
 # ALAM development tasks
 
-**M1 in progress · 2026-12-28** · 107 implementation tasks across M1–M7. [Run the local foundation](docs/DEVELOPMENT_SETUP.md). The [offline preview](docs/ALAM.html) remains separate.
+**M4 in review · 2026-12-28** · 107 implementation tasks across M1–M7. [Run the local foundation](docs/DEVELOPMENT_SETUP.md). The [offline preview](docs/ALAM.html) remains separate.
 
-Local verification covered 17 backend tests (87.3% coverage), two frontend tests, a real Celery worker, PostgreSQL 16 migrations, Redis 7, browser checks at three widths, dependency audits and secret scanning. No hosted checks or merges are claimed.
+Local verification covered 55 backend tests (92.41% coverage), ten frontend tests, a real Celery worker, PostgreSQL 16 migrations, Redis 7, browser checks at three widths, dependency audits and secret scanning. No hosted checks or merges are claimed.
 
 Use the [development plan](docs/DEVELOPMENT_PLAN.md) for task IDs, priorities and estimates, the [roadmap](docs/DEVELOPMENT_ROADMAP.md) for acceptance criteria and the [decision log](docs/DECISION_LOG.md) for D-01 through D-13.
 
 ## Start here
 
-1. Review M1-T01 through M1-T13 and run the [local checks](docs/DEVELOPMENT_SETUP.md#6-verification).
+1. Review M1-T01 through M1-T13, M2-T01 through M2-T13 M3-T01 through M3-T15 and M4-T01 through M4-T14 and run the [local checks](docs/DEVELOPMENT_SETUP.md#6-verification).
 2. Verify the [workflow](.github/workflows/ci.yml) on GitHub, enable required checks and complete M1-T14 through M1-T16.
 3. Follow M1 → M2 → M3 → M4. After M4, run M5 and M6 in parallel. Complete both before M7. Reserve **M7-T08** for the final release.
 
 | Milestone | Tasks | Plan estimate | REST operations added |
 |---|---:|---:|---:|
 | [M1 · Foundation](#m1) | 16 | 42.5 h | 3 |
-| [M2 · Authentication and administration](#m2) | 13 | 57 h | 17 |
+| [M2 · Authentication and administration](#m2) | 13 | 57 h | 24 |
 | [M3 · Linux server management](#m3) | 15 | 74 h | 17 |
 | [M4 · Ansible automation](#m4) | 14 | 76 h | 9 |
 | [M5 · Playbooks and browser terminal](#m5) | 20 | 114 h | 6 |
 | [M6 · Monitoring and security](#m6) | 10 | 46 h | 4 |
 | [M7 · Installation and release](#m7) | 19 | 109 h | 0 |
-| **Total** | **107** | **518.5 h** | **56** |
+| **Total** | **107** | **518.5 h** | **63** |
 
 Estimates include optional work and exclude the post-M7 backlog. P0 marks the critical path, P1 important work and P2 release-quality improvements. A dash in **Needs** means no additional task dependency within the milestone sequence. Short IDs such as T03 refer to the same milestone. **Evidence** stays empty until a test report, PR or sanitized lab record is available.
 
@@ -78,19 +78,21 @@ Use Planned → In progress → In review → Done. Record blockers in Evidence.
 
 | ID | Task | Priority | Est. | Needs | Owner | Status | Evidence |
 |---|---|---|---|---|---|---|---|
-| M2-T01 | Verify ADR-001 token storage, cookie and CSRF contracts | P0 | 1h | — | Unassigned | Planned | — |
-| M2-T02 | User model finalization — dedicated Role FK per D-10, Argon2 hashers, password validators | P0 | 4h | M1-T04 | Unassigned | Planned | — |
-| M2-T03 | Role/permission map + central DRF permission class, default deny | P0 | 5h | M2-T02 | Unassigned | Planned | — |
-| M2-T04 | Token endpoints — `/auth/token/`, `/auth/token/refresh/`, `/auth/logout/` with rotation + blacklist + generic errors | P0 | 5h | M2-T02 | Unassigned | Planned | — |
-| M2-T05 | Login rate limiting/backoff, timing-uniform failure path | P0 | 3h | M2-T04 | Unassigned | Planned | — |
-| M2-T06 | `/auth/me/`, user CRUD API with last-admin guard, self-elevation block, deactivate | P0 | 5h | M2-T03 | Unassigned | Planned | — |
-| M2-T07 | Audit model + service + read API + wiring for auth/user events | P0 | 6h | M2-T03 | Unassigned | Planned | — |
-| M2-T08 | TOTP MFA — enroll/verify/recovery codes (hashed, single-use), replay protection | P0 | 6h | M2-T04 | Unassigned | Planned | — |
-| M2-T09 | Backend tests — token lifecycle, RBAC matrix parametrized, audit, rate limit, MFA (SEC-T04–T07) | P0 | 6h | M2-T04–T08 | Unassigned | Planned | — |
-| M2-T10 | Frontend — login page, silent refresh, protected routes, role-aware nav, logout | P0 | 6h | M1-T09, M2-T04 | Unassigned | Planned | — |
-| M2-T11 | Frontend — Users admin page + Audit read page | P1 | 5h | M2-T06, T07 | Unassigned | Planned | — |
-| M2-T12 | Frontend tests — login form, protected route redirect, role gating | P0 | 3h | M2-T10 | Unassigned | Planned | — |
-| M2-T13 | Update `API_DOCUMENTATION.md` + `AUTHENTICATION_AND_RBAC.md` statuses, wire audit into all new mutations | P0 | 2h | M2-T07 | Unassigned | Planned | — |
+| M2-T01 | Verify ADR-001 token storage, cookie and CSRF contracts | P0 | 1h | — | Unassigned | In review | CSRF, Origin and browser storage checks |
+| M2-T02 | User model finalization — dedicated Role FK per D-10, Argon2 hashers, password validators | P0 | 4h | M1-T04 | Unassigned | In review | UUID role FK, Argon2 and password validation |
+| M2-T03 | Role/permission map + central DRF permission class, default deny | P0 | 5h | M2-T02 | Unassigned | In review | Role matrix and direct denial tests |
+| M2-T04 | Token endpoints — `/auth/token/`, `/auth/token/refresh/`, `/auth/logout/` with rotation + blacklist + generic errors | P0 | 5h | M2-T02 | Unassigned | In review | Cookie rotation, family replay and logout |
+| M2-T05 | Login rate limiting/backoff, timing-uniform failure path | P0 | 3h | M2-T04 | Unassigned | In review | Redis counters and Retry-After tests |
+| M2-T06 | `/auth/me/`, user CRUD API with last-admin guard, self-elevation block, deactivate | P0 | 5h | M2-T03 | Unassigned | In review | Concurrent Admin deactivation and self-change tests |
+| M2-T07 | Audit model + service + read API + wiring for auth/user events | P0 | 6h | M2-T03 | Unassigned | In review | Audit filter and database immutability tests |
+| M2-T08 | TOTP MFA — enroll/verify/recovery codes (hashed, single-use), replay protection | P0 | 6h | M2-T04 | Unassigned | In review | Encrypted enrollment, replay, recovery and step-up tests |
+| M2-T09 | Backend tests — token lifecycle, RBAC matrix parametrized, audit, rate limit, MFA (SEC-T04–T07) | P0 | 6h | M2-T04–T08 | Unassigned | In review | [Backend tests](backend/tests/test_auth.py) |
+| M2-T10 | Frontend — login page, silent refresh, protected routes, role-aware nav, logout | P0 | 6h | M1-T09, M2-T04 | Unassigned | In review | Chromium login, reload and logout |
+| M2-T11 | Frontend — Users admin page + Audit read page | P1 | 5h | M2-T06, T07 | Unassigned | In review | Chromium user creation, audit and Viewer denial |
+| M2-T12 | Frontend tests — login form, protected route redirect, role gating | P0 | 3h | M2-T10 | Unassigned | In review | [Frontend tests](frontend/src/App.test.tsx) |
+| M2-T13 | Update `API_DOCUMENTATION.md` + `AUTHENTICATION_AND_RBAC.md` statuses, wire audit into all new mutations | P0 | 2h | M2-T07 | Unassigned | In review | [API guide](docs/API_DOCUMENTATION.md) and [RBAC](docs/AUTHENTICATION_AND_RBAC.md) |
+
+**Additional M2 acceptance checks before M3.** Verify first Admin registration, concurrent registration denial, login redirect, user creation with temporary passwords, recovery emails, one-use reset links, session revocation and MFA management. See [tests](backend/tests/test_registration.py) and [setup](docs/DEVELOPMENT_SETUP.md).
 
 ## M3
 
@@ -104,21 +106,21 @@ Use Planned → In progress → In review → Done. Record blockers in Evidence.
 
 | ID | Task | Priority | Est. | Needs | Owner | Status | Evidence |
 |---|---|---|---|---|---|---|---|
-| M3-T01 | Models — `NodeGroup`, `Node`, `SshCredential`, `NodeSnapshot` + migrations + constraints | P0 | 5h | M2 | Unassigned | Planned | — |
-| M3-T02 | Envelope encryption service (`ALAM_MASTER_KEY`, AES-GCM) + decrypt + wrong-key fail-closed + tests | P0 | 6h | M3-T01 | Unassigned | Planned | — |
-| M3-T03 | Management command — re-encrypt credentials on master-key rotation | P1 | 3h | M3-T02 | Unassigned | Planned | — |
-| M3-T04 | Validators — hostname, IP, port, SSH user, tags, group name, inventory-injection rejection tests | P0 | 4h | — | Unassigned | Planned | — |
-| M3-T05 | Node/group serializers + views + RBAC, credential write-only enforcement, delete blocked with active jobs | P0 | 6h | M3-T01, T02, T04 | Unassigned | Planned | — |
-| M3-T06 | SSH probe backend interface + worker task (TCP/auth/host-key/python3/sudo checks, timeout) | P0 | 8h | M3-T02 | Unassigned | Planned | — |
-| M3-T07 | D-11 HostKeyRevision, independent confirmation and pre-auth verification, credential purpose and rotation | P0 | 5h | M3-T06 | Unassigned | Planned | — |
-| M3-T08 | Target resolution service (node ids ∪ group ids, exclude disabled, dedupe) + tests | P0 | 3h | M3-T01 | Unassigned | Planned | — |
-| M3-T09 | `system_info.yml` + `disk_report.yml` read-only playbooks, collect-info task, snapshot storage, metrics endpoint | P0 | 6h | M3-T06 | Unassigned | Planned | — |
-| M3-T10 | Dashboard summary endpoint (node counts, status, latest metrics, job placeholders) | P0 | 3h | M3-T01 | Unassigned | Planned | — |
-| M3-T11 | Backend tests — encryption, secret never serialized/logged (SEC-T01–T03), validation (T09), probe faked, host-key (T12) | P0 | 6h | M3-T05–T07 | Unassigned | Planned | — |
-| M3-T12 | Frontend — Nodes list/detail/create/edit, credential form (write-only UI), connection test UX, groups, metrics display | P0 | 10h | M3-T05, T06, T09, T10 | Unassigned | Planned | — |
-| M3-T13 | Frontend tests — node form validation, credential never redisplayed, status badges | P0 | 3h | M3-T12 | Unassigned | Planned | — |
-| M3-T14 | Lab validation — Ubuntu 24.04 + one RHEL-family host connect + collect facts | P0 | 4h | M3-T06, T09 | Unassigned | Planned | — |
-| M3-T15 | Update docs statuses + `LINUX_SERVER_MANAGEMENT.md` verification notes | P1 | 2h | T01–T14 | Unassigned | Planned | — |
+| M3-T01 | Models — `NodeGroup`, `Node`, `SshCredential`, `NodeSnapshot` + migrations + constraints | P0 | 5h | M2 | Codex | In review | [models and migration](docs/LINUX_SERVER_MANAGEMENT.md#local-verification) |
+| M3-T02 | Envelope encryption service (`ALAM_MASTER_KEY`, AES-GCM) + decrypt + wrong-key fail-closed + tests | P0 | 6h | M3-T01 | Codex | In review | [vault tests](docs/LINUX_SERVER_MANAGEMENT.md#local-verification) |
+| M3-T03 | Management command — re-encrypt credentials on master-key rotation | P1 | 3h | M3-T02 | Codex | In review | [rotate_master_key](docs/LINUX_SERVER_MANAGEMENT.md#local-verification) |
+| M3-T04 | Validators — hostname, IP, port, SSH user, tags, group name, inventory-injection rejection tests | P0 | 4h | — | Codex | In review | [validation cases](docs/LINUX_SERVER_MANAGEMENT.md#local-verification) |
+| M3-T05 | Node/group serializers + views + RBAC, credential write-only enforcement, delete blocked with active jobs | P0 | 6h | M3-T01, T02, T04 | Codex | In review | [17 M3 operations](docs/LINUX_SERVER_MANAGEMENT.md#local-verification) |
+| M3-T06 | SSH probe backend interface + worker task (TCP/auth/host-key/python3/sudo checks, timeout) | P0 | 8h | M3-T02 | Codex | In review | [SSH probe](docs/LINUX_SERVER_MANAGEMENT.md#local-verification) |
+| M3-T07 | D-11 HostKeyRevision, independent confirmation and pre-auth verification, credential purpose and rotation | P0 | 5h | M3-T06 | Codex | In review | [trust and stale revisions](docs/LINUX_SERVER_MANAGEMENT.md#local-verification) |
+| M3-T08 | Target resolution service (node ids ∪ group ids, exclude disabled, dedupe) + tests | P0 | 3h | M3-T01 | Codex | In review | [target resolution](docs/LINUX_SERVER_MANAGEMENT.md#local-verification) |
+| M3-T09 | `system_info.yml` + `disk_report.yml` read-only playbooks, collect-info task, snapshot storage, metrics endpoint | P0 | 6h | M3-T06 | Codex | In review | [Ansible snapshots](docs/LINUX_SERVER_MANAGEMENT.md#local-verification) |
+| M3-T10 | Dashboard summary endpoint (node counts, status, latest metrics, job placeholders) | P0 | 3h | M3-T01 | Codex | In review | [summary API](docs/LINUX_SERVER_MANAGEMENT.md#local-verification) |
+| M3-T11 | Backend tests — encryption, secret never serialized/logged (SEC-T01–T03), validation (T09), probe faked, host-key (T12) | P0 | 6h | M3-T05–T07 | Codex | In review | [backend tests](docs/LINUX_SERVER_MANAGEMENT.md#local-verification) |
+| M3-T12 | Frontend — Nodes list/detail/create/edit, credential form (write-only UI), connection test UX, groups, metrics display | P0 | 10h | M3-T05, T06, T09, T10 | Codex | In review | [Servers UI](docs/LINUX_SERVER_MANAGEMENT.md#local-verification) |
+| M3-T13 | Frontend tests — node form validation, credential never redisplayed, status badges | P0 | 3h | M3-T12 | Codex | In review | [component tests](docs/LINUX_SERVER_MANAGEMENT.md#local-verification) |
+| M3-T14 | Lab validation — Ubuntu 24.04 + one RHEL-family host connect + collect facts | P0 | 4h | M3-T06, T09 | Codex | In review | [Ubuntu and Rocky lab](docs/LINUX_SERVER_MANAGEMENT.md#local-verification) |
+| M3-T15 | Update docs statuses + `LINUX_SERVER_MANAGEMENT.md` verification notes | P1 | 2h | T01–T14 | Codex | In review | [verification notes](docs/LINUX_SERVER_MANAGEMENT.md#local-verification) |
 
 ## M4
 
@@ -131,20 +133,20 @@ Use Planned → In progress → In review → Done. Record blockers in Evidence.
 
 | ID | Task | Priority | Est. | Needs | Owner | Status | Evidence |
 |---|---|---|---|---|---|---|---|
-| M4-T01 | Models — `Playbook`, `ExecutionJob`, `JobTarget`, `JobLog` + constraints + indexes | P0 | 5h | M3-T01 | Unassigned | Planned | — |
-| M4-T02 | Catalog sync management command — scan `ALAM_PLAYBOOK_DIR`, hash versioning, no auto-enable, path-bound checks + tests | P0 | 5h | M4-T01 | Unassigned | Planned | — |
-| M4-T03 | Playbook parameter schema validation module + tests (unknown/extra key rejection) | P0 | 4h | M4-T01 | Unassigned | Planned | — |
-| M4-T04 | `ExecutionBackend` interface + fake backend for tests | P0 | 2h | — | Unassigned | Planned | — |
-| M4-T05 | `AnsibleRunnerBackend` — per-job private dir (0700), generated inventory, known_hosts from verified public keys, limit=targets, timeout, remove keys after run | P0 | 10h | M4-T04, M3-T02, M3-T07, M3-T08 | Unassigned | Planned | — |
-| M4-T06 | D-13 snapshot validation and pre-M6 gate, Celery `execute_job` task — atomic claim, run, event parsing, per-host results, logs with redaction + cap, final state | P0 | 10h | M4-T05 | Unassigned | Planned | — |
-| M4-T07 | Cancellation flag + process-group termination | P0 | 4h | M4-T06 | Unassigned | Planned | — |
-| M4-T08 | Beat reconciler — stale `running` → `failed` with reason | P0 | 3h | M4-T06 | Unassigned | Planned | — |
-| M4-T09 | Jobs/playbooks API + RBAC + `/logs/` + `/cancel/`, audit events for all transitions | P0 | 6h | M4-T06 | Unassigned | Planned | — |
-| M4-T10 | Security tests — path traversal (T08), params (T10), limit (T11), redaction, log XSS (T13), double-claim | P0 | 5h | M4-T06 | Unassigned | Planned | — |
-| M4-T11 | `install_git.yml` first end-to-end installation playbook, lab validation + idempotency run | P0 | 4h | M4-T06 | Unassigned | Planned | — |
-| M4-T12 | Frontend — Playbook Library, launch dialog (targets picker, param form from schema), Jobs list, Job detail with polling + text log viewer | P0 | 12h | M4-T09 | Unassigned | Planned | — |
-| M4-T13 | Frontend tests — launch form schema rendering, status badges, log viewer escapes | P1 | 4h | M4-T12 | Unassigned | Planned | — |
-| M4-T14 | Update docs statuses + `ANSIBLE_AUTOMATION.md` verification notes | P1 | 2h | T01–T13 | Unassigned | Planned | — |
+| M4-T01 | Models — `Playbook`, `ExecutionJob`, `JobTarget`, `JobLog` + constraints + indexes | P0 | 5h | M3-T01 | Claude | In review | [models and migration](docs/ANSIBLE_AUTOMATION.md#11-local-verification) |
+| M4-T02 | Catalog sync management command — scan `ALAM_PLAYBOOK_DIR`, hash versioning, no auto-enable, path-bound checks + tests | P0 | 5h | M4-T01 | Claude | In review | [catalog tests](docs/ANSIBLE_AUTOMATION.md#11-local-verification) |
+| M4-T03 | Playbook parameter schema validation module + tests (unknown/extra key rejection) | P0 | 4h | M4-T01 | Claude | In review | [schema cases](docs/ANSIBLE_AUTOMATION.md#11-local-verification) |
+| M4-T04 | `ExecutionBackend` interface + fake backend for tests | P0 | 2h | — | Claude | In review | [fake backend](docs/ANSIBLE_AUTOMATION.md#11-local-verification) |
+| M4-T05 | `AnsibleRunnerBackend` — per-job private dir (0700), generated inventory, known_hosts from verified public keys, limit=targets, timeout, remove keys after run | P0 | 10h | M4-T04, M3-T02, M3-T07, M3-T08 | Claude | In review | [runner and lab](docs/ANSIBLE_AUTOMATION.md#11-local-verification) |
+| M4-T06 | D-13 snapshot validation and pre-M6 gate, Celery `execute_job` task — atomic claim, run, event parsing, per-host results, logs with redaction + cap, final state | P0 | 10h | M4-T05 | Claude | In review | [lifecycle and drift tests](docs/ANSIBLE_AUTOMATION.md#11-local-verification) |
+| M4-T07 | Cancellation flag + process-group termination | P0 | 4h | M4-T06 | Claude | In review | [process cancellation](docs/ANSIBLE_AUTOMATION.md#11-local-verification) |
+| M4-T08 | Beat reconciler — stale `running` → `failed` with reason | P0 | 3h | M4-T06 | Claude | In review | [reconciler test](docs/ANSIBLE_AUTOMATION.md#11-local-verification) |
+| M4-T09 | Jobs/playbooks API + RBAC + `/logs/` + `/cancel/`, audit events for all transitions | P0 | 6h | M4-T06 | Claude | In review | [API and audit tests](docs/ANSIBLE_AUTOMATION.md#11-local-verification) |
+| M4-T10 | Security tests — path traversal (T08), params (T10), limit (T11), redaction, log XSS (T13), double-claim | P0 | 5h | M4-T06 | Claude | In review | [security cases](docs/ANSIBLE_AUTOMATION.md#11-local-verification) |
+| M4-T11 | `install_git.yml` first end-to-end installation playbook, lab validation + idempotency run | P0 | 4h | M4-T06 | Claude | In review | [Ubuntu lab](docs/ANSIBLE_AUTOMATION.md#11-local-verification) |
+| M4-T12 | Frontend — Playbook Library, launch dialog (targets picker, param form from schema), Jobs list, Job detail with polling + text log viewer | P0 | 12h | M4-T09 | Claude | In review | [browser flow](docs/ANSIBLE_AUTOMATION.md#11-local-verification) |
+| M4-T13 | Frontend tests — launch form schema rendering, status badges, log viewer escapes | P1 | 4h | M4-T12 | Claude | In review | [component tests](docs/ANSIBLE_AUTOMATION.md#11-local-verification) |
+| M4-T14 | Update docs statuses + `ANSIBLE_AUTOMATION.md` verification notes | P1 | 2h | T01–T13 | Claude | In review | [verification record](docs/ANSIBLE_AUTOMATION.md#11-local-verification) |
 
 ## M5
 
@@ -231,8 +233,8 @@ Use Planned → In progress → In review → Done. Record blockers in Evidence.
 | M7-T09 | Community files — `SECURITY.md`, root `CONTRIBUTING.md`, CODEOWNERS, PR/issue templates (LICENSE and CLA already present) | P0 | 3h | M1-T02 | Unassigned | Planned | — |
 | M7-T11 | Create root `run.sh` and modular `scripts/lib/*.sh` installer library | P0 | 8h | M7-T03 | Unassigned | Planned | — |
 | M7-T12 | Implement OS/package/PostgreSQL/Redis/Django migration/frontend/systemd/Nginx phases | P0 | 12h | M7-T11 | Unassigned | Planned | — |
-| M7-T13 | Generate and persist Django/JWT/PostgreSQL/master secrets in `/etc/alam/alam.env` (`root:alam`, 0640), never store the initial admin password there | P0 | 6h | M7-T12 | Unassigned | Planned | — |
-| M7-T14 | Generate initial admin account with Argon2-hashed one-time password, print final URL and credential once only after health checks | P0 | 4h | M7-T13 | Unassigned | Planned | — |
+| M7-T13 | Generate and persist Django/JWT/PostgreSQL/master secrets in `/etc/alam/alam.env` (`root:alam`, 0640), never store the registration code there | P0 | 6h | M7-T12 | Unassigned | Planned | — |
+| M7-T14 | Issue the one-time registration code and dashboard URL after health checks on fresh installations | P0 | 4h | M7-T13 | Unassigned | Planned | — |
 | M7-T15 | Implement `run.sh` root boundary, `--install`, `--upgrade`, `--repair`, `--status` (no sudo), `--uninstall`, `--purge-data`, `--unattended`, and idempotent reruns | P0 | 8h | M7-T12 | Unassigned | Planned | — |
 | M7-T16 | Automatic HTTPS selection — Let's Encrypt with domain+email, otherwise self-signed for the configured host/IP, always serve HTTPS | P0 | 6h | M7-T12 | Unassigned | Planned | — |
 | M7-T17 | Validate install/upgrade/repair/rollback on fresh Ubuntu 24.04 VM, including non-interactive and rerun cases | P0 | 10h | M7-T14, T15, T16 | Unassigned | Planned | — |

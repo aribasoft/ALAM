@@ -5,9 +5,26 @@ All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning: [Semantic Versioning](https://semver.org/). Versions are released via git tags `vX.Y.Z` (see `docs/RELEASE_AND_DEPLOYMENT.md`).
 
-> **Unreleased.** M1 foundation work is in progress.
+> **Unreleased.** M4 Ansible automation is available locally.
 
 ## [Unreleased]
+
+### M4 Ansible automation
+
+- Added the reviewed playbook catalog, job execution through Ansible Runner, cancellation, timeouts, stale job recovery and per-server results. See [lab results](ANSIBLE_AUTOMATION.md#11-local-verification).
+- Added the Playbooks and Jobs pages, and recent jobs under Servers.
+- Rejected launches are now audited when the playbook is unknown or the input is invalid.
+
+### M3 Linux server management
+
+- Added Servers, inventory groups, trust verification, encrypted automation keys, SSH probes, read-only fact collection, snapshots and scoped dashboard totals. See [lab results](LINUX_SERVER_MANAGEMENT.md#local-verification).
+
+### M2 authentication and administration
+
+- Added one-time first Admin registration, temporary user passwords, recovery email management, email reset links, MFA code replacement, disabling and optional Admin enforcement.
+
+- Added JWT rotation, server-side revocation, TOTP, recovery codes, RBAC, account administration and append-only audit events.
+- Added the first Admin command, login, account security, user management and audit pages. Run migrations before starting the updated API.
 
 ### M1 foundation
 

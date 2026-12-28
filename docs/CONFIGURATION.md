@@ -1,6 +1,6 @@
 # CONFIGURATION — ALAM
 
-> **M1 partially implemented.** Use the [development setup](DEVELOPMENT_SETUP.md) and [environment template](../.env.example). Development reads the root .env file. Production reads process variables and requires a 32-byte hex master key. Later job, approval and authentication features remain planned.
+> **M1 and M2 partially implemented.** Use the [development setup](DEVELOPMENT_SETUP.md) and [environment template](../.env.example). Development reads the root .env file. Production reads process variables and requires a 32-byte hex master key. Job execution and approvals remain planned.
 
 ---
 
@@ -60,15 +60,29 @@ D-10 selects separate PostgreSQL variables.
 | `ALAM_AUDIT_RETENTION_DAYS` | no | `365` | Retention policy |
 | `ALAM_APPROVAL_REQUIRED_RISK_LEVELS` | no | `high,critical` | M6 approval workflow. D-13 requires both values and permits additional levels |
 
-### 2.5 Auth / tokens (proposed, M2)
+### 2.5 Auth / tokens (M2)
 
 | Variable | Required | Example | Notes |
 |---|---|---|---|
 | `JWT_ACCESS_TOKEN_LIFETIME_MINUTES` | no | `15` | Short-lived |
 | `JWT_REFRESH_TOKEN_LIFETIME_DAYS` | no | `7` | Rotated on use |
 | `ALAM_AUTH_MODE` | no | `jwt` | `jwt` (proposed default); session mode decision documented in `AUTHENTICATION_AND_RBAC.md` |
-| `ALAM_MFA_REQUIRED_FOR_ADMIN` | no | `true` | M2/M5 target |
-| `ALAM_LOGIN_RATE_LIMIT` | no | `5/min` | Rate-limit login attempts |
+| `ALAM_MFA_REQUIRED_FOR_ADMIN` | no | `false` | Set true to require enrollment before Admin actions and block disabling MFA. |
+| `ALAM_LOGIN_RATE_LIMIT` | no | `5/min` | Fixed per IP and username in M2. Configurable rate planned |
+
+### Password reset email
+
+Configure the same environment for the API and Celery worker. Restart both after edits.
+
+| Variable | Production value |
+|---|---|
+| `ALAM_PUBLIC_URL` | HTTPS dashboard origin without path or query, for example `https://alam.example.com` |
+| `DEFAULT_FROM_EMAIL` | Sender authorized by your mail provider |
+| `EMAIL_HOST`, `EMAIL_PORT` | SMTP server and STARTTLS port, typically 587 |
+| `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | SMTP credentials if required by the relay |
+| `EMAIL_USE_TLS` | `true` for STARTTLS |
+
+Production startup requires the public HTTPS origin, SMTP host, STARTTLS and a configured sender. A running Celery worker delivers recovery emails. Development alone uses a private file mailbox when EMAIL_HOST is empty. Set the dashboard hostname in DJANGO_ALLOWED_HOSTS and its HTTPS origin in DJANGO_CSRF_TRUSTED_ORIGINS.
 
 ### 2.6 CORS / HTTP (proposed)
 
@@ -112,7 +126,7 @@ Use `scripts/init-dev` once from the repository root. It creates .env with gener
 | Rule | Detail |
 |---|---|
 | `.env` is never committed | Add `.env`, `.env.*` (except `.env.example`) to `.gitignore` at M1 |
-| Production secrets | Supplied via systemd `EnvironmentFile=/etc/alam/alam.env`, owned `root:alam` with mode `0640` (`/etc/alam` mode `0750`), or a secret manager. The one-time initial admin password is never placed in this file. |
+| Production secrets | Supplied via systemd `EnvironmentFile=/etc/alam/alam.env`, owned `root:alam` with mode `0640` (`/etc/alam` mode `0750`), or a secret manager. The first registration code is never placed in this file. |
 | `ALAM_MASTER_KEY` backups | Stored separately from database backups; without it, stored SSH keys cannot be decrypted |
 | Rotation | `DJANGO_SECRET_KEY` rotation logs out sessions/tokens; `ALAM_MASTER_KEY` rotation needs a re-encrypt command (to be built) |
 | Logging | Never log env values; redact `*_KEY`, `*_PASSWORD`, `*_TOKEN`, `*_SECRET` |

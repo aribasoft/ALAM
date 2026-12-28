@@ -1,6 +1,6 @@
 # ALAM dashboard and server details
 
-**Status — planned UI.** Open the [interactive preview](ALAM.html) locally to explore the layout. It uses four sample servers and simulated jobs. The [working prototype](PROTOTYPE.md) targets one real Ubuntu client. No backend is connected yet.
+**M3 Servers is available at /nodes.** Open the [interactive preview](ALAM.html) locally to explore the layout. It uses four sample servers and simulated jobs. The [working prototype](PROTOTYPE.md) targets one real Ubuntu client. The offline preview is independent of the React application.
 
 The dashboard helps an administrator answer three questions. Which servers need attention? How recent are their measurements? What happened during the last automation run?
 

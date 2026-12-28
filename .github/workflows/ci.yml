@@ -23,7 +23,7 @@ jobs:
           uv run python manage.py spectacular --validate --fail-on-warn > /dev/null
           uv run python ../docs/tools/render_api.py --check
           uv run python ../docs/tools/check_api.py
-      - run: uv run pytest --cov=api --cov=config --cov=authentication --cov-fail-under=80
+      - run: uv run pytest --cov=api --cov=config --cov=authentication --cov=nodes --cov=automation --cov-fail-under=80
       - run: ../tests/worker-smoke.sh
       - run: |
           uv export --locked --no-dev --no-emit-project --no-hashes -o /tmp/runtime.txt

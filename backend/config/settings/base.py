@@ -1,3 +1,4 @@
+from datetime import timedelta
 from os import getenv
 
 from django.core.exceptions import ImproperlyConfigured
@@ -21,6 +22,8 @@ INSTALLED_APPS = [
     "rest_framework",
     "drf_spectacular",
     "authentication",
+    "nodes",
+    "automation",
     "api",
 ]
 AUTH_USER_MODEL = "authentication.User"
@@ -65,10 +68,8 @@ if getenv("ALAM_ALLOW_HOST_KEY_MISMATCH", "false").lower() != "false" or not {
 }.issubset(ALAM_APPROVAL_REQUIRED_RISK_LEVELS):
     raise ImproperlyConfigured("Cannot relax host key or approval requirements")
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": [
-        "rest_framework_simplejwt.authentication.JWTAuthentication"
-    ],
-    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    "DEFAULT_AUTHENTICATION_CLASSES": ["authentication.security.SessionJWT"],
+    "DEFAULT_PERMISSION_CLASSES": ["authentication.security.RequireGrant"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "api.errors.handle",
@@ -89,4 +90,45 @@ LOGGING = {
         for name in ("django", "django.server", "celery")
     },
     "root": {"handlers": ["console"], "level": LOG_LEVEL},
+}
+
+AUTH_PASSWORD_VALIDATORS = [
+    {
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+        "OPTIONS": {"min_length": 12},
+    },
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+    {
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"
+    },
+]
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(
+        minutes=int(getenv("JWT_ACCESS_TOKEN_LIFETIME_MINUTES", "15"))
+    ),
+    "REFRESH_TOKEN_LIFETIME": timedelta(
+        days=int(getenv("JWT_REFRESH_TOKEN_LIFETIME_DAYS", "7"))
+    ),
+    "ISSUER": "alam",
+    "AUDIENCE": "alam-api",
+}
+CSRF_COOKIE_SAMESITE = "Strict"
+DATA_UPLOAD_MAX_MEMORY_SIZE = 1048576
+
+ALAM_PUBLIC_URL = getenv("ALAM_PUBLIC_URL", "http://127.0.0.1:5197").rstrip("/")
+DEFAULT_FROM_EMAIL = getenv("DEFAULT_FROM_EMAIL", "ALAM <noreply@example.invalid>")
+EMAIL_HOST = getenv("EMAIL_HOST", "")
+EMAIL_PORT = int(getenv("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = getenv("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = getenv("EMAIL_USE_TLS", "true").lower() == "true"
+EMAIL_TIMEOUT = 10
+PASSWORD_RESET_TIMEOUT = 1800
+ALAM_MFA_REQUIRED_FOR_ADMIN = (
+    getenv("ALAM_MFA_REQUIRED_FOR_ADMIN", "false").lower() == "true"
+)
+
+CELERY_BEAT_SCHEDULE = {
+    "reconcile-executions": {"task": "automation.tasks.reconcile", "schedule": 60.0},
 }

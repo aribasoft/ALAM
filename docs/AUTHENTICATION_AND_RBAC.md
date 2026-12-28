@@ -1,9 +1,17 @@
 # AUTHENTICATION AND RBAC — ALAM
 
-> **Status:** Planned (Milestone 2 design). No user model, token endpoint, or permission code exists in the repository.
+> **M2 implemented locally.** [Session and permission checks](../backend/authentication/security.py), [MFA](../backend/authentication/factors.py) and [account tests](../backend/tests/test_auth.py) cover the current API. Only user management and audit grants apply at M2. Admin MFA enforcement is configurable.
 > Referenced by `API_DOCUMENTATION.md`, `SECURITY_ARCHITECTURE.md`, `DATABASE_DESIGN.md`.
 
 ---
+
+## First registration and password recovery
+
+Run `uv run python manage.py registration_code` from backend on the server after migrations. A single installation-wide code is valid for 30 minutes. A replacement invalidates the previous code. Only its keyed digest is stored. Both issuance and registration lock the Admin role. A successful submission fixes the role to Admin, consumes the code and redirects to sign-in. No other user may self-register. Deactivation never reopens enrollment.
+
+The Admin creates subsequent accounts with a role, recovery email and temporary password. Admin resets and new accounts require a password change. Usernames identify logins. Recovery emails are case-insensitively unique. Confirm the address with the intended owner before saving.
+
+The recovery endpoint gives the same response for unknown and active addresses. Celery receives an opaque request ID. The worker creates a 30-minute Django reset token and sends the link using the configured dashboard origin. The browser reads the URL fragment and removes it from the address bar. New requests replace older links. Successful resets consume the request under a row lock, revoke every login and preserve MFA. See [setup and email delivery](DEVELOPMENT_SETUP.md#password-recovery).
 
 ## 1. Authentication model
 
@@ -36,7 +44,7 @@ sequenceDiagram
 | Item | Proposal |
 |---|---|
 | Access token lifetime | 15 minutes (configurable) |
-| Refresh token lifetime | 7 days; **rotated**; old token blacklisted (SimpleJWT blacklist app) |
+| Refresh token lifetime | 7 days; **rotated**; only the current refresh JTI is accepted per login. A reused signed token revokes the family |
 | Logout | Blacklist current refresh token; audit |
 | Token claims | `exp`, `iat`, `jti`, `user_id`, `role` (role re-checked against DB on authorization, not trusted from token forever — check per request or cache with short TTL) |
 | Password hashing | Argon2 (Django `PASSWORD_HASHERS`, add `argon2-cffi`; do not use PBKDF2-only defaults if avoidable) |
@@ -129,8 +137,8 @@ flowchart LR
 1. User enables MFA: server generates TOTP secret, returns provisioning URI/QR once; secret stored encrypted (same envelope mechanism as SSH keys).
 2. User confirms with a valid TOTP code; server stores `mfa_enabled=True` and generates hashed recovery codes shown once.
 3. Login requires `otp` when MFA is enabled; TOTP replay protection (reject same value within window — store last used step).
-4. Admin accounts: `ALAM_MFA_REQUIRED_FOR_ADMIN=true` blocks login-without-MFA-complete or forces enrollment at next login (policy decided at M2).
-5. Recovery codes are single-use, hashed, and regenerate-able by the user after re-auth.
+4. When `ALAM_MFA_REQUIRED_FOR_ADMIN=true`, Admins must enroll before accessing privileged endpoints and cannot disable MFA.
+5. Eight recovery codes are shown once, stored as keyed hashes and consumed under a database lock. Replacing codes or disabling MFA requires the current password plus a fresh authenticator or unused recovery code. Disabling signs out every session.
 6. Sensitive actions, including opening a browser terminal, require a fresh TOTP step-up (validated within the last 5 minutes), not merely an old MFA-enabled session.
 
 ---
@@ -150,6 +158,8 @@ flowchart LR
 ---
 
 ## 7. Acceptance criteria (Milestone 2)
+
+Local tests cover the cases below for the implemented endpoints. Replay checks use the last accepted time step. Pending enrollment expires after ten minutes and is bound to the initiating session. The optional auditor variant is a Viewer with the auditor flag set through trusted provisioning. The API does not allow assigning this flag.
 
 - [ ] Users can log in, refresh, and log out; logout invalidates refresh token.
 - [ ] Access tokens expire; expired tokens return 401; refresh rotation works; rotated refresh token reuse fails.
