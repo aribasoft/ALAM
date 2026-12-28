@@ -46,21 +46,13 @@ sequenceDiagram
 | Session invalidation | Deactivated user's tokens rejected immediately (is_active check); password change rotates secret/blacklists tokens (design: add `token_version` or use `last_login`/custom claim check) |
 | MFA | TOTP (RFC 6238) via `pyotp`/`django-otp`; enrollment flow with QR + recovery codes (recovery codes are hashed); required for Admin role (target M2 basic, enforced M5/M6) |
 
-### 1.3 Token storage in the SPA — ADR-001 (decision required at M2)
+### 1.3 Token storage in the SPA — ADR-001
 
-| Option | Pros | Cons |
-|---|---|---|
-| **In-memory access token + refresh in HttpOnly, Secure, SameSite=Strict cookie** *(recommended)* | Refresh token not readable by JS; XSS cannot exfiltrate refresh cookie (CSRF protections apply) | Requires CSRF handling for refresh endpoint; page reload needs silent refresh call |
-| `localStorage` access + refresh | Simple | Any XSS steals long-lived refresh token |
-| Session cookie (Django session auth) | No JWT handling in SPA; logout server-side | Needs CSRF token handling on all mutating requests; DRF session auth + CSRF setup |
-
-**Recommended:** in-memory access token + HttpOnly refresh cookie, with CSRF token on the refresh endpoint. This **must** be recorded as an ADR in `docs/adr/` when M2 begins and reflected in `API_DOCUMENTATION.md` (cookie vs body for refresh).
-
----
+Keep short-lived access tokens in memory. Set rotating refresh tokens only in a Secure, HttpOnly, SameSite=Strict cookie. Check CSRF tokens on login, refresh and logout. Rotate on refresh and blacklist on logout. Clear the cookie and close associated terminals on logout.
 
 ## 2. Role model
 
-Three built-in roles for MVP, mapped to Django Groups with explicit permissions (or a `Role` model — `DATABASE_DESIGN.md` shows the dedicated-model option):
+Three built-in roles, backed by the dedicated `Role` model resolved in D-10 (not Django `Group` as the public authorization model), each mapped to explicit permissions:
 
 | Role | Intended user |
 |---|---|
@@ -72,6 +64,8 @@ Three built-in roles for MVP, mapped to Django Groups with explicit permissions 
 
 ## 3. Permission matrix (proposed)
 
+See the [API permission matrix](API_PERMISSION_MATRIX.md) for per-operation restrictions and proposed post-M7 grants. Future grants stay disabled until the corresponding feature is implemented and enabled.
+
 Permission strings are `resource:action` and are enforced server-side on the DRF view/permission class.
 
 | Permission | Admin | Operator | Viewer |
@@ -80,13 +74,18 @@ Permission strings are `resource:action` and are enforced server-side on the DRF
 | `node:read` | ✓ | ✓ | ✓ |
 | `node:create`, `node:update`, `node:delete` | ✓ | ✓ (delete: own or all — default all) | — |
 | `node:execute` (test connection, collect info) | ✓ | ✓ | — |
-| `credential:write` (replace SSH key) | ✓ | ✓ | — |
+| `node:verify_host`, `credential:terminal_write`, `terminal:revoke` | ✓ | — | — |
+| `credential:write` (automation credential only) | ✓ | ✓ | — |
 | `playbook:read` | ✓ | ✓ | ✓ |
 | `playbook:manage` (sync/enable/disable/risk) | ✓ | — | — |
 | `job:read` | ✓ | ✓ | ✓ |
 | `job:create` | ✓ | ✓ | — |
 | `job:cancel` | ✓ | ✓ | — |
-| `job:approve` (approval-gated jobs) | ✓ | ✓? (policy decision — recommended: Admin only, or Operator with dual control) | — |
+| `job:approve` (approval-gated jobs) | ✓ (a different Admin than the creator) | — | — |
+| `node:terminal_open` | ✓ (recent MFA) | ✓ only when granted (recent MFA) | — |
+| `node:terminal_resize`, `node:terminal_input`, `node:terminal_close` | ✓ (active session) | ✓ only when granted (active session) | — |
+| `terminal:session_read` | ✓ (own sessions) | ✓ (own sessions, when granted terminal access) | — |
+| `terminal:session_read_all` | ✓ | — | — |
 | `user:read` | ✓ | — | — |
 | `user:create`, `user:update`, `user:delete` | ✓ | — | — |
 | `role:manage` | ✓ | — | — |
@@ -98,9 +97,12 @@ Permission strings are `resource:action` and are enforced server-side on the DRF
 
 - **Default deny:** any permission not listed resolves to denied.
 - **No self-elevation:** a user cannot change their own role or permissions.
-- **No self-approval (proposal, M6):** the creator of an approval-gated job cannot approve it; a second Admin/approver must. If only one Admin exists, document the exception behavior in M6.
+- **No self-approval (M6)** follows D-13. Return 409 when no eligible independent Admin exists.
 - **Last-admin guard:** refuse to deactivate/demote the last active Admin.
 - **Role in token not authoritative:** authorization checks DB role/permissions per request (with a short cache) so role changes take effect immediately.
+- **Terminal controls:** Apply D-11 and D-12. Require a separate restricted account. Reading a session never grants control. Opening a terminal requires `node:terminal_open` plus a recent MFA step-up (TOTP within 5 minutes). Node/group/role policy may restrict or deny access but cannot grant permissions, lower MFA, skip host-key verification, or disable audit. Terminal access is independent of the M6 playbook approval workflow (`TerminalPolicy` has no approval field).
+- **Session readers:** `terminal:session_read` exposes the caller's own redacted session summaries/events; `terminal:session_read_all` is required to read another user's or any live session and is Admin-only by default.
+- **Job approvers:** `job:approve` is Admin-only; the creator cannot approve their own job and a different active Admin must approve it.
 
 ---
 
@@ -129,6 +131,7 @@ flowchart LR
 3. Login requires `otp` when MFA is enabled; TOTP replay protection (reject same value within window — store last used step).
 4. Admin accounts: `ALAM_MFA_REQUIRED_FOR_ADMIN=true` blocks login-without-MFA-complete or forces enrollment at next login (policy decided at M2).
 5. Recovery codes are single-use, hashed, and regenerate-able by the user after re-auth.
+6. Sensitive actions, including opening a browser terminal, require a fresh TOTP step-up (validated within the last 5 minutes), not merely an old MFA-enabled session.
 
 ---
 

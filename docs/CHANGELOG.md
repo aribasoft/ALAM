@@ -5,9 +5,14 @@ All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning: [Semantic Versioning](https://semver.org/). Versions are released via git tags `vX.Y.Z` (see `docs/RELEASE_AND_DEPLOYMENT.md`).
 
-> **No software release exists yet.** The repository currently contains documentation only (audit and planning, 2026-12-27). The `Unreleased` section records documentation work; application code will start with Milestone 1 (`docs/DEVELOPMENT_ROADMAP.md`).
+> **Unreleased.** M1 foundation work is in progress.
 
 ## [Unreleased]
+
+### M1 foundation
+
+- Added the Django API, custom user migration, PostgreSQL and Redis development stack, Celery smoke task and React platform status page.
+- Added local tests, dependency locks, GitHub Actions configuration and [development instructions](DEVELOPMENT_SETUP.md).
 
 ### Added
 - Open-source licensing (2026-12-27): added the Apache License, Version 2.0 (`LICENSE`) and a Contributor License Agreement (`CLA.md`) with individual and corporate parts; resolved D-09 and updated the README, contribution guide, technology stack, feature matrix, roadmap, plan, and decision log.

@@ -1,7 +1,7 @@
 # DATABASE DESIGN — ALAM
 
 > **Status:** Planned schema proposal. No Django models, migrations, or SQL files exist in the repository.
-> Target DBMS: PostgreSQL 16.x. All tables/columns below are design targets for Milestones 1–6.
+> Target DBMS: PostgreSQL 16.x. All tables/columns below are design targets for Milestones 1–7.
 
 ---
 
@@ -26,15 +26,26 @@ erDiagram
     ROLE ||--o{ USER : assigned_to
 
     NODE_GROUP ||--o{ NODE : contains
-    SSH_CREDENTIAL ||--o| NODE : authenticates
+    NODE ||--o{ SSH_CREDENTIAL : owns
+    NODE ||--o{ HOST_KEY_REVISION : pins
+    USER ||--o{ HOST_KEY_REVISION : verifies
 
     NODE ||--o{ JOB_TARGET : targeted_by
     NODE ||--o{ NODE_SNAPSHOT : snapshots
 
+    ROLE ||--o{ TERMINAL_POLICY : applies_to
+    NODE |o--o{ TERMINAL_POLICY : restricts
+    NODE_GROUP |o--o{ TERMINAL_POLICY : restricts
+    NODE ||--o{ TERMINAL_SESSION : hosts
+    USER ||--o{ TERMINAL_SESSION : opens
+    TERMINAL_POLICY ||--o{ TERMINAL_SESSION : governs
+    TERMINAL_SESSION ||--|{ TERMINAL_SESSION_EVENT : records
+    USER |o--o{ TERMINAL_SESSION_EVENT : triggers
+
     PLAYBOOK ||--o{ EXECUTION_JOB : executed_as
     EXECUTION_JOB ||--|{ JOB_TARGET : has
     EXECUTION_JOB ||--o{ JOB_LOG : produces
-    EXECUTION_JOB ||--o{ JOB_APPROVAL : may_require
+    EXECUTION_JOB ||--o| JOB_APPROVAL : may_require
     USER ||--o{ JOB_APPROVAL : decides
 
     USER {
@@ -66,13 +77,11 @@ erDiagram
         string hostname
         string ip_address
         int ssh_port
-        string ssh_user
-        uuid credential_id FK
         uuid group_id FK
         string os_family
         string os_distribution
         string os_version
-        string ssh_host_key_fingerprint
+        string host_key_status
         string status
         bool enabled
         jsonb tags
@@ -80,7 +89,23 @@ erDiagram
         datetime created_at
         datetime updated_at
     }
+    HOST_KEY_REVISION {
+        uuid id PK
+        uuid node_id FK
+        string endpoint
+        int port
+        string algorithm
+        text public_key
+        string fingerprint
+        uuid verified_by_id FK
+        datetime verified_at
+        datetime retired_at
+    }
     SSH_CREDENTIAL {
+        uuid node_id FK
+        string purpose
+        string username
+        bool active
         uuid id PK
         string type
         bytes encrypted_private_key
@@ -111,6 +136,8 @@ erDiagram
         uuid approved_by_id FK
         string status
         jsonb params_redacted
+        jsonb request_snapshot
+        uuid request_revision
         datetime created_at
         datetime started_at
         datetime finished_at
@@ -139,6 +166,7 @@ erDiagram
         datetime created_at
     }
     JOB_APPROVAL {
+        uuid request_revision
         uuid id PK
         uuid job_id FK
         uuid decided_by_id FK
@@ -162,36 +190,13 @@ erDiagram
         string ip_address
         datetime created_at
     }
-    NODE_METRIC {
-        bigint id PK
-        uuid node_id FK
-        datetime collected_at
-        numeric cpu_percent
-        numeric load_1
-        numeric load_5
-        numeric load_15
-        numeric memory_total_mb
-        numeric memory_used_mb
-        numeric memory_available_mb
-        numeric disk_total_mb
-        numeric disk_used_mb
-        numeric uptime_seconds
-        int process_count
-        string os_name
-        string os_version
-        string kernel
-        jsonb network
-        jsonb services
-        jsonb raw_facts
-    }
     TERMINAL_POLICY {
         uuid id PK
         string name
         uuid role_id FK
         uuid node_id FK
         uuid node_group_id FK
-        bool mfa_required
-        bool approval_required
+        bool allow_terminal
         int idle_timeout_seconds
         int max_session_seconds
         string transcript_mode
@@ -205,8 +210,11 @@ erDiagram
         uuid user_id FK
         uuid policy_id FK
         string status
-        datetime started_at
-        datetime ended_at
+        string session_ticket_hash UK
+        datetime ticket_expires_at
+        datetime opened_at
+        datetime last_activity_at
+        datetime closed_at
         string close_reason
         string source_ip
         string remote_host
@@ -214,20 +222,19 @@ erDiagram
         int idle_timeout_seconds
         int max_session_seconds
         string transcript_status
-        uuid audit_record_id FK
     }
     TERMINAL_SESSION_EVENT {
-        uuid id PK
+        bigint id PK
+        int sequence
         uuid terminal_session_id FK
-        string event_type
+        string type
         datetime occurred_at
         uuid actor_id FK
-        string summary_redacted
-        jsonb metadata
+        jsonb payload
     }
 ```
 
-> **Note:** `USER` uses a custom Django user model (or Django's default user extended with a role FK) — decide at M1 **before** the first migration (`AUTH_USER_MODEL` is hard to change later). `ROLE` may be implemented via Django `Group` + custom permissions or a dedicated `Role` model; the ER diagram shows the dedicated-model option.
+> Use a custom Django User before the first migration and a dedicated Role model per D-10.
 
 ---
 
@@ -250,11 +257,13 @@ erDiagram
 |---|---|
 | `Node.name` unique | Display/host alias; `hostname` need not be unique across groups but is recommended unique (revisit at M3) |
 | `Node.ip_address` | Stored as string with validation (IPv4/IPv6) or `GenericIPAddressField` |
+| HostKeyRevision | One active confirmed key per endpoint and node. Retain retired revisions per D-11. |
+| SshCredential | One active version per node and purpose (automation or terminal). Distinct usernames and key fingerprints. API ssh_user maps to the automation username. |
 | `SshCredential.encrypted_private_key` | Ciphertext (bytea/text base64) produced by envelope encryption. **Never** selected into API serializers |
-| Key rotation | New `SshCredential` row or increment `key_version` and re-encrypt; old ciphertext zeroized/overwritten; audit event |
+| Key rotation | New versioned `SshCredential` row and retire previous version; old ciphertext zeroized/overwritten; audit event |
 | Delete credential | `PROTECT` if referenced by an enabled node |
 | Delete node | `PROTECT` by `JobTarget` while active jobs exist; historical `JobTarget` retains `node_id` snapshot fields or `SET_NULL` + stored `node_name`/`node_ip` (choose at M3 to preserve history after node deletion) |
-| `NodeSnapshot` | `facts` JSONB; retention policy (e.g., keep latest N or prune > 30 days) decided at M3/M6 |
+| `NodeSnapshot` | Sole current-state snapshot table (also serves MOD-4; no separate `NodeMetric` table). `facts` JSONB holds validated CPU/load, memory, disk, uptime, OS/kernel, network, process-count, and service data. The latest row per node serves the UI; older rows are pruned by retention (proposal: 90 days), with long-term history left to optional Prometheus. |
 | Tags | JSONB array of strings validated by serializer |
 
 **Encryption envelope (proposed):**
@@ -284,6 +293,7 @@ The exact library (`cryptography` Fernet vs AES-GCM helper) is chosen at M3 and 
 | Rule | Detail |
 |---|---|
 | State transition | Conditional UPDATE (`WHERE status='queued'`) to claim; DB check constraint on allowed statuses |
+| `request_snapshot` | Immutable inputs per D-13 including versioned secret references and target revisions. |
 | `params_redacted` | Store parameters with secret fields replaced by `"***"`; never store plaintext secrets |
 | `JobTarget` | Unique `(job_id, node_id)` |
 | `JobLog` | Append-only; `sequence` ordering; `truncated` flag when cap reached; indexes on `(job_id, sequence)` |
@@ -294,6 +304,7 @@ The exact library (`cryptography` Fernet vs AES-GCM helper) is chosen at M3 and 
 
 | Column | Detail |
 |---|---|
+| Unique job_id | One immutable decision bound to the frozen request revision per D-13. |
 | `decision` | `approved` / `rejected` |
 | Only for jobs whose playbook `risk_level` is in `ALAM_APPROVAL_REQUIRED_RISK_LEVELS` |
 | Decision is immutable; a rejected job cannot be re-approved — a new job must be created |
@@ -308,30 +319,15 @@ The exact library (`cryptography` Fernet vs AES-GCM helper) is chosen at M3 and 
 | Mutation | Denied at application level; optionally a DB trigger/permission to enforce append-only |
 | Retention | `ALAM_AUDIT_RETENTION_DAYS` (proposal: 365 days) |
 
-### 3.7 NodeMetric (Proposed M3)
+### 3.7 TerminalPolicy / TerminalSession / TerminalSessionEvent (M5; policies usable from M3/M6)
 
-| Column | Detail |
+| Table / rule | Detail |
 |---|---|
-| `node_id` | FK to `Node` |
-| `collected_at` | Timestamp of metric collection |
-| `cpu_percent` | CPU usage as a percentage |
-| `load_1`, `load_5`, `load_15` | System load averages for 1, 5, and 15 minutes |
-| `memory_total_mb`, `memory_used_mb`, `memory_available_mb` | Memory statistics in MB |
-| `disk_total_mb`, `disk_used_mb` | Disk usage statistics in MB |
-| `uptime_seconds` | System uptime in seconds |
-| `process_count` | Number of active processes |
-| `os_name`, `os_version`, `kernel` | OS and kernel information |
-| `network_json` | JSONB column for network-related metrics |
-| `services_json` | JSONB column for service-related metrics |
-| `raw_facts_json` | JSONB column for raw facts about the node |
-
-### 3.8 TerminalPolicy / TerminalSession / TerminalSessionEvent (Proposed M3/M5/M6)
-
-| Column | Detail |
-|---|---|
-| `TerminalPolicy` | Policy governing terminal session attributes and restrictions, linked to roles, nodes, or node groups |
-| `TerminalSession` | Represents an active or historical terminal session, linked to a user, node, and policy |
-| `TerminalSessionEvent` | Audit trail of significant events within a terminal session |
+| `TerminalPolicy` | Restrictive policy attached to role, node, or node group. `node_id` and `node_group_id` are nullable and mutually exclusive; a policy may target a role with no node scope. Effective policy is the intersection of applicable restrictions; it cannot enable a permission or weaken MFA, host-key, or audit rules. No `approval_required` column. |
+| `TerminalPolicy.allow_terminal` | Boolean; `false` disables opening. `idle_timeout_seconds` defaults to 600 and is capped at 600; `max_session_seconds` defaults to 7200 and is capped at 7200. These caps are enforced in service code, not trusted from client input. |
+| `TerminalSession` | `user_id`, `node_id`, and `policy_id` required; `ticket_expires_at` required, `session_ticket_hash` unique but never the ticket itself; `status` (`pending|active|closed|failed`); `opened_at`, `last_activity_at`, `closed_at`, `close_reason`. A user may have one active session per node by default. Session-to-audit linkage uses `TerminalSessionEvent`, not an `audit_record_id` column. |
+| `TerminalSessionEvent` | Append-only `(terminal_session_id, sequence)` stream. `type` (`session_opened|output_summary|input_summary|resized|mfa_revalidated|closed|error`), `actor_id` nullable (system events), `occurred_at`, `payload` JSONB redacted per D-08. Raw terminal bytes are never stored by default. |
+| Deletion / retention | `Node`, `User`, and `TerminalPolicy` referenced by sessions use `PROTECT`; sessions and events are retained per D-08 (30 days) then purged by a scheduled cleanup task. |
 
 ---
 
@@ -368,8 +364,7 @@ Database backup/restore is defined in `BACKUP_AND_RECOVERY.md`. Key point: `pg_d
 | `JobTarget` | unique `(job_id, node_id)`, `(node_id)` | Per-node job history |
 | `JobLog` | `(job_id, sequence)` | Ordered log retrieval |
 | `AuditEvent` | `(created_at DESC)`, `(actor_id, created_at)`, `(target_type, target_id)` | Audit queries |
-| `NodeSnapshot` | `(node_id, collected_at DESC)` | Latest snapshot |
-| `NodeMetric` | `(node_id, collected_at DESC)` | Latest metrics |
+| `NodeSnapshot` | `(node_id, collected_at DESC)` | Latest snapshot and short history |
 | `TerminalPolicy` | `(node_id, role_id, node_group_id)` | Policy lookup |
 | `TerminalSession` | `(node_id, user_id, policy_id)` | Session lookup |
 | `TerminalSessionEvent` | `(terminal_session_id, occurred_at)` | Event ordering |

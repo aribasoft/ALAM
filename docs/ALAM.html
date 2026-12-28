@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>ALAM · Infrastructure</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f5f7fb;
+      color: #15233c;
+      font:
+        14px/1.5 Inter,
+        system-ui,
+        sans-serif;
+      --mut: #62718a;
+      --blue: #5146ce;
+      --line: #e2e7f0;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      border: 1px solid #d8deea;
+      border-radius: 9px;
+      background: white;
+      padding: 9px 14px;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover {
+      background: #edf0ff;
+      color: #423ab0;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+    button.primary {
+      background: var(--blue);
+      color: white;
+      border-color: transparent;
+    }
+    button.primary:hover {
+      background: #3930a4;
+    }
+    aside {
+      position: fixed;
+      inset: 0 auto 0 0;
+      background: #101c32;
+      color: #bfcbe1;
+      width: 216px;
+      padding: 28px 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: white;
+      font-size: 23px;
+      letter-spacing: 2px;
+      font-weight: 800;
+      padding: 0 10px 29px;
+    }
+    .logo svg {
+      width: 33px;
+    }
+    aside button {
+      background: transparent;
+      color: inherit;
+      text-align: left;
+      border: 0;
+      font-weight: 500;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+    aside button.on,
+    aside button:hover {
+      background: #29375b;
+      color: white;
+    }
+    aside button.on {
+      box-shadow: inset 3px 0 #938bff;
+    }
+    nav {
+      margin-top: auto;
+      padding: 16px 10px 0;
+      border-top: 1px solid #30405b;
+      font-size: 12px;
+    }
+    nav b {
+      display: block;
+      color: white;
+      margin-bottom: 5px;
+    }
+    main {
+      margin-left: 216px;
+    }
+    header,
+    .row,
+    .between {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .between,
+    header {
+      justify-content: space-between;
+    }
+    header {
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      padding: 17px 4%;
+      color: var(--mut);
+      font-size: 13px;
+    }
+    .avatar {
+      background: #eeecff;
+      color: var(--blue);
+      font-weight: bold;
+      padding: 7px 10px;
+      border-radius: 50%;
+    }
+    article {
+      padding: 30px 4%;
+      max-width: 1530px;
+      margin: auto;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 28px;
+      letter-spacing: -1px;
+    }
+    h2 {
+      font-size: 16px;
+      letter-spacing: -0.35px;
+    }
+    p,
+    small,
+    .muted {
+      color: var(--mut);
+    }
+    small {
+      font-size: 12px;
+    }
+    section,
+    .card,
+    dialog {
+      border-radius: 15px;
+      background: white;
+      border: 1px solid var(--line);
+      padding: 21px;
+      box-shadow: 0 2px 4px #22345104;
+      min-width: 0;
+    }
+    .grid {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(4, 1fr);
+      margin: 22px 0;
+    }
+    .big {
+      font-size: 29px;
+      font-weight: 700;
+      letter-spacing: -1px;
+      margin: 5px 0;
+    }
+    .cardspark {
+      width: 43%;
+      max-width: 100px;
+    }
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.9fr) minmax(270px, 1fr);
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .dot:before,
+    .badge:before {
+      content: "";
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      margin-right: 7px;
+      vertical-align: 2px;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 30px;
+      background: #e5f8ef;
+      color: #077252;
+      padding: 4px 10px;
+      white-space: nowrap;
+    }
+    .bad {
+      background: #ffebec;
+      color: #af344b;
+    }
+    .demo {
+      background: #fff2d6;
+      color: #925811;
+    }
+    .link {
+      border: none;
+      color: var(--blue);
+      padding: 4px;
+      background: none;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      white-space: nowrap;
+      text-align: left;
+    }
+    td,
+    th {
+      border-bottom: 1px solid var(--line);
+      padding: 13px 10px;
+    }
+    th {
+      font-size: 12px;
+      color: var(--mut);
+      font-weight: 500;
+    }
+    tr:last-child td {
+      border: 0;
+    }
+    tbody tr:hover {
+      background: #f9faff;
+    }
+    .scroll {
+      overflow: auto;
+      margin-top: 12px;
+    }
+    .bar {
+      background: #e9edf5;
+      display: inline-block;
+      height: 6px;
+      width: 55px;
+      border-radius: 6px;
+      margin-right: 9px;
+      vertical-align: 3px;
+    }
+    .bar i {
+      display: block;
+      height: 100%;
+      border-radius: 6px;
+    }
+    .activity {
+      padding: 15px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+    }
+    .activity:last-child {
+      border: none;
+      padding-bottom: 0;
+    }
+    .chart {
+      display: block;
+      width: 100%;
+      height: 165px;
+      margin: 12px 0 4px;
+    }
+    .legend {
+      font-size: 12px;
+      margin-top: 13px;
+    }
+    select,
+    input {
+      font-size: 13px;
+      padding: 8px 11px;
+      max-width: 100%;
+    }
+    dialog {
+      width: min(94%, 450px);
+      padding: 26px;
+      color: inherit;
+    }
+    dialog p {
+      margin: 16px 0;
+    }
+    dialog::backdrop {
+      background: #0b163877;
+      backdrop-filter: blur(3px);
+    }
+    pre {
+      background: #12213a;
+      padding: 16px;
+      color: #aeedd4;
+      border-radius: 9px;
+      white-space: pre-wrap;
+    }
+    @media (max-width: 1100px) {
+      aside {
+        width: 178px;
+      }
+      main {
+        margin-left: 178px;
+      }
+      .cardspark {
+        display: none;
+      }
+      .bar {
+        width: 35px;
+      }
+      .split {
+        grid-template-columns: 1.5fr 1fr;
+      }
+    }
+    @media (max-width: 870px) {
+      aside {
+        position: static;
+        flex-direction: row;
+        width: 100%;
+        overflow: auto;
+        padding: 10px;
+        align-items: center;
+      }
+      .logo {
+        padding: 0;
+        font-size: 17px;
+      }
+      aside button {
+        white-space: nowrap;
+        padding: 9px;
+      }
+      nav,
+      aside button svg {
+        display: none;
+      }
+      main {
+        margin: 0;
+      }
+      .grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .split {
+        grid-template-columns: 1fr;
+      }
+      .card,
+      section {
+        padding: 15px;
+      }
+      .cardspark {
+        display: block;
+      }
+      header {
+        padding: 10px 4%;
+      }
+      article {
+        padding-top: 18px;
+      }
+    }
+    @media (max-width: 550px) {
+      .cardspark,
+      .avatar,
+      .bar {
+        display: none;
+      }
+      .big {
+        font-size: 24px;
+      }
+      h1 {
+        font-size: 23px;
+      }
+      .row {
+        gap: 7px;
+      }
+      td,
+      th {
+        padding: 10px 6px;
+      }
+      header {
+        font-size: 12px;
+      }
+      .chart {
+        height: 135px;
+      }
+      button {
+        font-size: 13px;
+        padding: 8px 10px;
+      }
+    }
+  </style>
+  <aside>
+    <div class="logo">
+      <svg viewBox="0 0 36 36">
+        <path fill="#968cff" d="M1 32 15 4h7L8 32Z" />
+        <path fill="#56e1cb" d="M13 32 24 10l11 22h-8l-3-7-3 7Z" /></svg
+      >ALAM
+    </div>
+    <button onclick="go('')" id="home">
+      <svg
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+      >
+        <path d="M1 1h6v6H1zM11 1h6v6h-6zM1 11h6v6H1zM11 11h6v6h-6z" /></svg
+      >Dashboard
+    </button>
+    <button onclick="go('servers')" id="fleet">
+      <svg
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+      >
+        <path d="M1 2h16v5H1zM1 11h16v5H1zM4 4h2M4 13h2" /></svg
+      >Servers
+    </button>
+    <button onclick="go('jobs')" id="history">
+      <svg
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+      >
+        <circle cx="9" cy="9" r="8" />
+        <path d="M9 4v5l4 2" /></svg
+      >Jobs
+    </button>
+    <nav><b>ALAM Master</b>Ubuntu 24.04 · Lab<br />Local design preview</nav>
+  </aside>
+  <main>
+    <header>
+      <span id="crumb"></span>
+      <div class="row">
+        <span class="badge demo">Demo data</span
+        ><span class="avatar">AD</span> Admin
+      </div>
+    </header>
+    <article id="page"></article>
+  </main>
+  <dialog id="modal"></dialog>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      page = $("page"),
+      modal = $("modal"),
+      blue = "#6054db",
+      teal = "#05997f",
+      red = "#d85062";
+    const nodes = [
+      ["web-01", "Ubuntu 24.04", 24, 62, 45, "30d 6h", "Nginx"],
+      ["db-01", "Rocky Linux 9", 46, 71, 68, "11d 4h", "MariaDB"],
+      ["app-01", "Debian 12", 32, 48, 31, "19d 8h", "Docker"],
+      ["web-02", "Ubuntu 24.04", null, null, null, "—", "Nginx"],
+    ];
+    let jobs = [
+        ["System info", 0, true, "10:24"],
+        ["Disk report", 1, true, "10:17"],
+        ["System info", 3, false, "10:12"],
+      ],
+      seq = 0;
+    const ip = (i) => "192.168.1." + (101 + i),
+      ok = (i) => nodes[i][2] != null,
+      badge = (s, v) =>
+        '<span class="badge ' + (v ? "" : "bad") + '">' + s + "</span>",
+      nodeStatus = (i) => badge(ok(i) ? "Online" : "Unreachable", ok(i));
+    function go(s) {
+      location.hash = s;
+      render();
+      scrollTo(0, 0);
+    }
+    onhashchange = render;
+    function trend(val, color, seed, mini = false) {
+      let w = mini ? 100 : 530,
+        h = mini ? 36 : 160,
+        N = mini ? 14 : 40,
+        pts = Array.from({ length: N }, (_, i) => [
+          (i * w) / (N - 1),
+          h *
+            (1 -
+              Math.max(
+                3,
+                Math.min(
+                  96,
+                  val +
+                    (i === N - 1
+                      ? 0
+                      : Math.sin(i * 0.49 + seed) * 9 +
+                        Math.cos(i * 1.71 + seed) * 6 +
+                        Math.sin(i * 3 + seed) * 4),
+                ),
+              ) /
+                100),
+        ]);
+      let path = "M" + pts.join(" L"),
+        id = "line" + seq++;
+      return (
+        '<defs><linearGradient id="' +
+        id +
+        '" x2="0" y2="1"><stop stop-color="' +
+        color +
+        '" stop-opacity=".18"/><stop offset="1" stop-color="' +
+        color +
+        '" stop-opacity="0"/></linearGradient></defs><path fill="url(#' +
+        id +
+        ')" d="' +
+        path +
+        " V" +
+        h +
+        ' H0Z"/><path d="' +
+        path +
+        '" stroke="' +
+        color +
+        '" fill="none" stroke-linejoin="round" stroke-width="2.3"/>'
+      );
+    }
+    function card(label, v, note, val, c) {
+      return (
+        '<div class="card"><p>' +
+        label +
+        '</p><div class="between"><div class="big">' +
+        v +
+        "</div>" +
+        (val == null
+          ? ""
+          : '<svg aria-hidden="true" viewBox="0 0 100 36" class="cardspark">' +
+            trend(val, c, val, true) +
+            "</svg>") +
+        "</div><small>" +
+        note +
+        "</small></div>"
+      );
+    }
+    function plot(i) {
+      let a = i < 0 ? 34 : nodes[i][2],
+        b = i < 0 ? 60 : nodes[i][3];
+      return (
+        '<section><div class="between"><h2>' +
+        (i < 0 ? "Fleet utilization" : "Resource usage") +
+        "</h2><small>Last hour · sample</small></div>" +
+        (a == null
+          ? '<p style="padding:45px 0">No recent samples. Check connectivity before retrying.</p>'
+          : '<div class="row legend"><span class="dot" style="color:' +
+            blue +
+            '">CPU ' +
+            a +
+            '%</span><span class="dot" style="color:' +
+            teal +
+            '">Memory ' +
+            b +
+            '%</span></div><svg aria-hidden="true" viewBox="0 0 530 160" preserveAspectRatio="none" class="chart">' +
+            [0, 40, 80, 120, 160]
+              .map(
+                (y) =>
+                  '<path stroke="#e6eaf1" stroke-dasharray="4 4" d="M0 ' +
+                  y +
+                  'h530"/>',
+              )
+              .join("") +
+            trend(b, teal, 3 + i) +
+            trend(a, blue, i) +
+            '</svg><small class="between"><span>09:24</span><span>09:39</span><span>09:54</span><span>10:09</span><span>10:24</span></small>') +
+        "</section>"
+      );
+    }
+    function recent(all = false) {
+      return (
+        '<section><div class="between"><h2>' +
+        (all ? "Execution history" : "Recent jobs") +
+        "</h2>" +
+        (all
+          ? ""
+          : '<button class="link" onclick="go(\'jobs\')">View all →</button>') +
+        "</div>" +
+        jobs
+          .slice(0, all ? jobs.length : 3)
+          .map(
+            ([name, i, v, time], j) =>
+              '<div class="activity between"><div><button class="link" onclick="result(' +
+              j +
+              ')">' +
+              name +
+              "</button><br><small>" +
+              nodes[i][0] +
+              " · " +
+              time +
+              "</small></div>" +
+              badge(v ? "Succeeded" : "Failed", v) +
+              "</div>",
+          )
+          .join("") +
+        "</section>"
+      );
+    }
+    function pct(n, c) {
+      return n == null
+        ? "—"
+        : '<span class="bar"><i style="width:' +
+            n +
+            "%;background:" +
+            c +
+            '"></i></span>' +
+            n +
+            "%";
+    }
+    function filter() {
+      $("list").innerHTML =
+        nodes
+          .map(([name, os, a, b, d], i) =>
+            [name, os, ip(i)]
+              .join(" ")
+              .toLowerCase()
+              .includes($("query").value.toLowerCase().trim()) &&
+            (!$("state").value || $("state").value == String(ok(i)))
+              ? '<tr><td><button class="link" onclick="go(\'' +
+                name +
+                "')\">" +
+                name +
+                "</button><br><small>" +
+                ip(i) +
+                "</small></td><td>" +
+                nodeStatus(i) +
+                "</td><td>" +
+                os +
+                "</td><td>" +
+                pct(a, blue) +
+                "</td><td>" +
+                pct(b, teal) +
+                "</td><td>" +
+                pct(d, "#6584ad") +
+                "</td></tr>"
+              : "",
+          )
+          .join("") ||
+        '<tr><td colspan="6">No matching servers. Change the name or status filter.</td></tr>';
+    }
+    function table() {
+      return '<section><div class="between"><h2>Servers · 4</h2><div class="row"><input type="search" id="query" aria-label="Search servers" placeholder="Search name, IP or OS" oninput="filter()"><select id="state" aria-label="Status" onchange="filter()"><option value="">All statuses</option><option value="true">Online</option><option value="false">Unreachable</option></select></div></div><div class="scroll"><table><thead><tr><th>Server</th><th>Status</th><th>Operating system</th><th>CPU</th><th>Memory</th><th>Disk</th></tr></thead><tbody id="list"></tbody></table></div></section>';
+    }
+    function popup(title, msg, buttons = "") {
+      modal.innerHTML =
+        "<h2>" +
+        title +
+        "</h2><p>" +
+        msg +
+        '</p><div class="between"><button onclick="modal.close()">Close</button>' +
+        buttons +
+        "</div>";
+      if (!modal.open) modal.showModal();
+    }
+    function result(j) {
+      let [name, i, v] = jobs[j];
+      popup(
+        name + " · " + nodes[i][0],
+        badge(v ? "Succeeded" : "Failed", v) +
+          "<pre>" +
+          (v
+            ? "Host key verified\n" +
+              (name === "Disk report"
+                ? "Disk used " + nodes[i][4] + "%"
+                : nodes[i][1] +
+                  " · CPU " +
+                  nodes[i][2] +
+                  "% · RAM " +
+                  nodes[i][3] +
+                  "%") +
+              "\nChanged 0 · Failed 0"
+            : "SSH connection timed out\nNo facts collected") +
+          "</pre>Simulated job · " +
+          ip(i),
+      );
+    }
+    function run(i) {
+      popup(
+        "Run system_info.yml?",
+        nodes[i][0] +
+          " · " +
+          ip(i) +
+          "<br>Read-only · 1 server · Simulated execution",
+        '<button class="primary" onclick="execute(' +
+          i +
+          ')">Run demo</button>',
+      );
+    }
+    function execute(i) {
+      jobs.unshift(["System info", i, ok(i), "Demo"]);
+      render();
+      result(0);
+    }
+    function terminal() {
+      popup(
+        "Terminal · Access check",
+        "Separate terminal identity required. Verify the host key and complete MFA within five minutes of opening the session. This preview has no SSH connection and accepts no credentials.",
+      );
+    }
+    function render() {
+      let s = location.hash.slice(1),
+        i = nodes.findIndex((n) => n[0] === s),
+        detail = i >= 0,
+        servers = s === "servers",
+        log = s === "jobs",
+        title = detail ? s : servers ? "Servers" : log ? "Jobs" : "Dashboard";
+      $("crumb").textContent =
+        "Infrastructure   /   " + (detail ? "Servers   /   " : "") + title;
+      for (let id of ["home", "fleet", "history"])
+        $(id).className =
+          id === (detail || servers ? "fleet" : log ? "history" : "home")
+            ? "on"
+            : "";
+      let top =
+        '<div class="between" style="margin-bottom:20px"><div><h1>' +
+        title +
+        "</h1>";
+      if (detail) {
+        let [name, os, a, b, d, u, service] = nodes[i],
+          v = ok(i),
+          metric = (x) => (x == null ? "—" : x + "%");
+        page.innerHTML =
+          '<button class="link" onclick="go(\'servers\')">← All servers</button>' +
+          top +
+          '<div class="row">' +
+          nodeStatus(i) +
+          "<span>" +
+          ip(i) +
+          " · " +
+          os +
+          '</span></div></div><div class="row"><button onclick="terminal()" ' +
+          (v ? "" : "disabled") +
+          '>›_ Terminal</button><button class="primary" onclick="run(' +
+          i +
+          ')">▷ Run playbook</button></div></div><div class="grid">' +
+          card("CPU usage", metric(a), "4 cores", a, blue) +
+          card("Memory", metric(b), "8 GB total", b, teal) +
+          card("Disk usage", metric(d), "120 GB total", d, "#5482ca") +
+          card("Uptime", u, v ? "Since last boot" : "Last probe failed") +
+          '</div><div class="split">' +
+          plot(i) +
+          "<section><h2>Server details</h2>" +
+          [
+            ["Host key", "Verified"],
+            ["SSH port", "22"],
+            ["Service", service + (v ? " · running" : " · unknown")],
+            ["Last sample", v ? "10:24 UTC" : "Unavailable"],
+          ]
+            .map(
+              ([k, x]) =>
+                '<div class="between activity"><p>' +
+                k +
+                "</p><b>" +
+                x +
+                "</b></div>",
+            )
+            .join("") +
+          '</section></div><section><div class="between"><h2>Latest job on ' +
+          name +
+          "</h2>" +
+          (jobs.some((j) => j[1] === i)
+            ? '<button class="link" onclick="result(' +
+              jobs.findIndex((j) => j[1] === i) +
+              ')">View result →</button>'
+            : "<p>No runs recorded</p>") +
+          "</div></section>";
+      } else if (servers || log)
+        page.innerHTML = top + "</div></div>" + (log ? recent(true) : table());
+      else
+        page.innerHTML =
+          top +
+          '<p>Infrastructure overview · 10:24 UTC</p></div><button onclick="go(\'servers\')">Browse servers →</button></div><div class="grid">' +
+          card("Total servers", 4, "3 operating systems") +
+          card("Online", 3, "75% reachable") +
+          card("Unreachable", 1, "web-02 · SSH timeout") +
+          card(
+            "Successful jobs",
+            jobs.filter((job) => job[2]).length,
+            "Across " + jobs.length + " recent runs",
+          ) +
+          '</div><div class="split">' +
+          plot(-1) +
+          recent() +
+          "</div>" +
+          table();
+      if ($("list")) filter();
+    }
+    render();
+  </script>
+</html>

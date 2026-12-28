@@ -1,127 +1,66 @@
-# DEVELOPMENT SETUP — ALAM
+# ALAM local development
 
-> **Status:** Planned / **Not Yet Verified**.
-> **Current repository reality:** only `README.md` and `docs/` exist. `backend/` and `frontend/` will be created in Milestone 1. Commands below marked **[M1+]** cannot run until then; commands marked **[today]** work on the current repository.
-
----
+**M1 in progress.** Run the web shell and platform checks locally. Login, client management, playbooks and production installation belong to later milestones. Use a disposable development database.
 
 ## 1. Developer prerequisites
 
-| Tool | Version | Why |
-|---|---|---|
-| Git | any current | version control |
-| Python | 3.12+ (target) | Django backend |
-| Node.js + npm | Node 20/22 LTS | React frontend |
-| PostgreSQL | 16.x | database |
-| Redis | 7.x | Celery broker |
-| Ansible | `ansible-core` (pinned at M1) | playbook development |
-| OpenCode | 1.19.x (validated on 1.19.6) | AI skills in `.opencode/skills/` |
+Use Python 3.12–3.14 with uv, Node.js 22.13+ with npm, Git and Docker Compose v2. The local checks used Python 3.13, Node 22, PostgreSQL 16 and Redis 7. The locked dependencies are in [uv.lock](../backend/uv.lock) and [package-lock.json](../frontend/package-lock.json).
 
-Optional: Docker/Podman if you prefer containerized PostgreSQL/Redis locally.
+## 2. Clone
 
----
-
-## 2. Clone [today]
-
-```bash
+```sh
 git clone https://github.com/aribasoft/ALAM.git
 cd ALAM
-git status
 ```
 
----
+Use a checkout containing the M1 changes. Run each block from the repository root.
 
-## 3. Repository layout you should expect after Milestone 1
+## 3. Configure development
 
-```text
-ALAM/
-├── backend/          # Django project (planned M1)
-├── frontend/         # React + TS + Vite (planned M1)
-├── ansible/          # inventory/, playbooks/, roles/, group_vars/, ansible.cfg (planned M3–M5)
-├── deployment/       # nginx/, docker/ (planned M1/M7)
-├── docs/             # this documentation system (exists)
-├── scripts/          # dev/ops helper scripts (planned)
-├── tests/            # cross-cutting/integration tests (planned)
-├── .opencode/skills/ # project AI skills (exists)
-├── .env.example      # env template (planned M1)
-└── README.md
+```sh
+scripts/init-dev
+scripts/dev-services up -d --wait
 ```
 
-Until M1 lands, do not create ad-hoc backend/frontend folders in a PR that is not the M1 scaffolding PR — coordinate in an issue first (see `DEVELOPER_WORKFLOW.md`).
+Run init-dev once. It creates a private root .env with random Django and PostgreSQL credentials and refuses to overwrite an existing file. The Compose stack binds PostgreSQL on loopback port 15432 and Redis on 16379. Keep the same database credentials across restarts. Use `scripts/dev-services stop` to stop the containers without deleting data. To use existing services instead, set the PostgreSQL and Redis variables in .env and skip Compose.
 
----
+## 4. Backend
 
-## 4. Quick local services with containers [optional, today]
-
-```yaml
-# docker-compose.dev.yml (example only — NOT in repo)
-services:
-  postgres:
-    image: postgres:16
-    environment:
-      POSTGRES_DB: alam
-      POSTGRES_USER: alam
-      POSTGRES_PASSWORD: alam_dev_only
-    ports: ["5432:5432"]
-  redis:
-    image: redis:7
-    ports: ["6379:6379"]
-```
-
-> **Not Yet Verified:** no compose file exists in the repository. If you use one locally, keep it out of commits unless the team decides to adopt it (would be `deployment/docker/`).
-
----
-
-## 5. Backend development setup [M1+]
-
-```bash
+```sh
 cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements-dev.txt
-cp ../.env.example ../.env
-# edit ../.env with local DB/Redis values
-python manage.py migrate
-python manage.py runserver
+uv sync --locked
+uv run python manage.py migrate
+uv run python manage.py runserver 127.0.0.1:8000
 ```
 
-Workers:
+Check [liveness](http://127.0.0.1:8000/api/v1/health/) and [readiness](http://127.0.0.1:8000/api/v1/health/ready/). Readiness requires PostgreSQL and Redis. The metadata and schema endpoints require authentication. M1 validates JWTs but does not issue them. Use `uv run python manage.py spectacular --validate` for the local schema.
 
-```bash
-celery -A config worker -l info
-```
+## 5. Frontend
 
-Tests/lint (target commands, confirmed when config files land):
+In a second terminal run
 
-```bash
-ruff check .
-ruff format --check .
-pytest
-```
-
-> **Not Yet Verified:** module path `config`, requirements filenames, and lint configuration are proposed; confirm against the M1 commit.
-
----
-
-## 6. Frontend development setup [M1+]
-
-```bash
+```sh
 cd frontend
 npm ci
-npm run dev
+npm run dev -- --host 127.0.0.1 --port 5197
 ```
 
-The dev server needs the API base URL. The exact env var name (e.g. `VITE_API_BASE_URL`) is proposed in `CONFIGURATION.md` and must be confirmed at M1.
+Open the URL Vite prints. Vite proxies /api/ to the local Django server. The status view reads both checks on load and on manual retry. This HTTP setup is for loopback development. The HTTPS lab checkpoint is still pending.
 
-Checks:
+## 6. Verification
 
-```bash
-npm run lint
-npm run typecheck
-npm test
+```sh
+(cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy .)
+(cd backend && uv run python manage.py check && uv run python manage.py makemigrations --check --dry-run)
+(cd backend && uv run pytest --cov=api --cov=config --cov=authentication)
+(cd backend && uv run python ../docs/tools/render_api.py --check && uv run python ../docs/tools/check_api.py)
+tests/worker-smoke.sh
+(cd frontend && npm run lint && npm run typecheck && npm test && npm run build)
 ```
 
----
+The database account needs permission to create a test database. The worker check starts and stops a temporary Celery worker on a dedicated queue. For a long-running development worker use `cd backend && DJANGO_SETTINGS_MODULE=config.settings.dev uv run celery -A config worker`.
+
+For M1-T15, a repository administrator must require the backend, frontend and secrets checks on main after their first successful GitHub Actions run. Require maintainer approval as described in the [workflow](DEVELOPER_WORKFLOW.md).
 
 ## 7. Ansible development setup [M3+]
 

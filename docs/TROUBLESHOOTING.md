@@ -60,7 +60,7 @@
 | `connection refused`/`could not connect to server` (PostgreSQL) | PG not running, wrong host/port/creds | `pg_isready`, `journalctl -u postgresql` | Start PostgreSQL; check `POSTGRES_*` env |
 | `peer authentication failed` | Local socket auth mismatch | Check `pg_hba.conf` | Connect via `127.0.0.1` with password (`POSTGRES_HOST=127.0.0.1`) or adjust `pg_hba.conf` |
 | `Redis connection refused` | Redis down | `redis-cli ping` | `sudo systemctl start redis-server` |
-| `DJANGO_SECRET_KEY missing` on startup | Env not loaded | `journalctl -u alam-api` | Load `/etc/alam/alam.env` (0600); copy `.env.example` → `.env` for dev |
+| `DJANGO_SECRET_KEY missing` on startup | Env not loaded | `journalctl -u alam-api` | Load `/etc/alam/alam.env` (`root:alam`, 0640); copy `.env.example` → `.env` for dev |
 | `DisallowedHost` | `DJANGO_ALLOWED_HOSTS` missing host | API response/log | Add hostname to `DJANGO_ALLOWED_HOSTS` |
 | 403 CSRF | CSRF config behind proxy | Check `DJANGO_CSRF_TRUSTED_ORIGINS` | Add `https://<master>` |
 | `makemigrations` shows pending changes | Model changed without migration | `python manage.py makemigrations --check --dry-run` | Create migration, commit it |

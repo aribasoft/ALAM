@@ -1,0 +1,4582 @@
+{
+  "info": {
+    "name": "ALAM v1 · Planned REST API",
+    "description": "Use one request at a time on a disposable HTTPS lab. See API_SECURITY.md. Set local variables only. Never run all folders as a batch.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Platform",
+      "item": [
+        {
+          "name": "health · Check liveness",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "M1 · Public",
+            "url": {
+              "raw": "{{baseUrl}}/health/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "ready · Check database and Redis readiness",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "M1 · Public",
+            "url": {
+              "raw": "{{baseUrl}}/health/ready/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health",
+                "ready",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "meta · Read version and flags",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M1 · Authenticated",
+            "url": {
+              "raw": "{{baseUrl}}/meta/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "meta",
+                ""
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "csrf · Obtain CSRF cookie and matching header value",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "M2 · Public",
+            "url": {
+              "raw": "{{baseUrl}}/auth/csrf/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "csrf",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "login · Sign in with optional MFA",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "M2 · CSRF",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"lab-admin\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/token/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "token",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "refresh · Rotate refresh cookie",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "M2 · Refresh + CSRF",
+            "url": {
+              "raw": "{{baseUrl}}/auth/token/refresh/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "token",
+                "refresh",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "logout · Revoke login and clear cookie",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M2 · Authenticated + CSRF",
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "logout",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "me · Read own profile and grants",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M2 · Authenticated",
+            "url": {
+              "raw": "{{baseUrl}}/auth/me/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "setupMfa · Start own TOTP enrollment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M2 · Authenticated",
+            "url": {
+              "raw": "{{baseUrl}}/auth/mfa/setup/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "mfa",
+                "setup",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "verifyMfa · Confirm enrollment once",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M2 · Authenticated",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"otp\": \"{{otp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/mfa/verify/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "mfa",
+                "verify",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "stepUp · Verify fresh TOTP for this login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M2 · Authenticated",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"otp\": \"{{otp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/mfa/step-up/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "mfa",
+                "step-up",
+                ""
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Administration",
+      "item": [
+        {
+          "name": "users · List users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M2 · user:read",
+            "url": {
+              "raw": "{{baseUrl}}/users/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "page_size",
+                  "value": "25",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "addUser · Create user",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M2 · user:create",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"lab-admin\",\n  \"role_id\": \"11111111-1111-4111-8111-111111111111\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "user · Read user",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M2 · user:read",
+            "url": {
+              "raw": "{{baseUrl}}/users/{{users_id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{users_id}}",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "editUser · Change role or active state",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M2 · user:update · Block self-elevation and last Admin demotion.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role_id\": \"11111111-1111-4111-8111-111111111111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/{{users_id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{users_id}}",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "removeUser · Deactivate user",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M2 · user:delete · Block self-delete and last Admin removal.",
+            "url": {
+              "raw": "{{baseUrl}}/users/{{users_id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{users_id}}",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "resetPassword · Force password change at next login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M2 · user:update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/{{users_id}}/set-password/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{users_id}}",
+                "set-password",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "changePassword · Change own password and invalidate sessions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M2 · Authenticated",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"{{current_password}}\",\n  \"new_password\": \"{{new_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/change-password/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "change-password",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "roles · List roles and permissions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M2 · user:read",
+            "url": {
+              "raw": "{{baseUrl}}/roles/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "page_size",
+                  "value": "25",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "audit · Search audit records",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M2 · audit:read",
+            "url": {
+              "raw": "{{baseUrl}}/audit-events/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "audit-events",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "actor",
+                  "value": "11111111-1111-4111-8111-111111111111",
+                  "disabled": true
+                },
+                {
+                  "key": "action",
+                  "value": "sample",
+                  "disabled": true
+                },
+                {
+                  "key": "target_type",
+                  "value": "sample",
+                  "disabled": true
+                },
+                {
+                  "key": "date_from",
+                  "value": "2027-01-01T00:00:00Z",
+                  "disabled": true
+                },
+                {
+                  "key": "date_to",
+                  "value": "2027-01-01T01:00:00Z",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "page_size",
+                  "value": "25",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nodes",
+      "item": [
+        {
+          "name": "nodes · List authorized servers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M3 · node:read",
+            "url": {
+              "raw": "{{baseUrl}}/nodes/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "nodes",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "online",
+                  "disabled": true
+                },
+                {
+                  "key": "group",
+                  "value": "11111111-1111-4111-8111-111111111111",
+                  "disabled": true
+                },
+                {
+                  "key": "tag",
+                  "value": "sample",
+                  "disabled": true
+                },
+                {
+                  "key": "os_family",
+                  "value": "sample",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "sample",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "page_size",
+                  "value": "25",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "addNode · Register an unverified server",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M3 · node:create · Require credential:write when including a credential.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"web-01\",\n  \"hostname\": \"web-01.example.invalid\",\n  \"ip_address\": \"192.0.2.10\",\n  \"ssh_port\": 22,\n  \"ssh_user\": \"alam\",\n  \"credential\": {\n    \"type\": \"ssh_private_key\",\n    \"private_key\": \"{{private_key}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/nodes/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "nodes",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "node · Read server metadata",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M3 · node:read",
+            "url": {
+              "raw": "{{baseUrl}}/nodes/{{nodes_id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "nodes",
+                "{{nodes_id}}",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "editNode · Update metadata and invalidate changed endpoints",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M3 · node:update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"web-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/nodes/{{nodes_id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "nodes",
+                "{{nodes_id}}",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "removeNode · Delete a server without active jobs",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M3 · node:delete",
+            "url": {
+              "raw": "{{baseUrl}}/nodes/{{nodes_id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "nodes",
+                "{{nodes_id}}",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "setCredential · Rotate automation identity",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M3 · credential:write",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"ssh_private_key\",\n  \"private_key\": \"{{private_key}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/nodes/{{nodes_id}}/credentials/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "nodes",
+                "{{nodes_id}}",
+                "credentials",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "discoverHost · Collect candidate without authentication",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M3 · node:verify_host",
+            "url": {
+              "raw": "{{baseUrl}}/nodes/{{nodes_id}}/host-key/discover/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "nodes",
+                "{{nodes_id}}",
+                "host-key",
+                "discover",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "verifyHost · Confirm independent fingerprint",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M3 · node:verify_host",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"candidate_id\": \"11111111-1111-4111-8111-111111111111\",\n  \"fingerprint\": \"SHA256:EXAMPLE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/nodes/{{nodes_id}}/host-key/confirm/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "nodes",
+                "{{nodes_id}}",
+                "host-key",
+                "confirm",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "testConnection · Queue SSH probe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M3 · node:execute",
+            "url": {
+              "raw": "{{baseUrl}}/nodes/{{nodes_id}}/test-connection/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "nodes",
+                "{{nodes_id}}",
+                "test-connection",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "probe · Read scoped probe status or result",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M3 · node:execute",
+            "url": {
+              "raw": "{{baseUrl}}/probes/{{probes_id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "probes",
+                "{{probes_id}}",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "collectInfo · Collect read-only facts",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M3 · node:execute",
+            "url": {
+              "raw": "{{baseUrl}}/nodes/{{nodes_id}}/collect-info/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "nodes",
+                "{{nodes_id}}",
+                "collect-info",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "snapshot · Read latest snapshot",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M3 · metrics:read + node:read",
+            "url": {
+              "raw": "{{baseUrl}}/nodes/{{nodes_id}}/metrics/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "nodes",
+                "{{nodes_id}}",
+                "metrics",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "groups · List groups",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M3 · node:read",
+            "url": {
+              "raw": "{{baseUrl}}/node-groups/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "node-groups",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "page_size",
+                  "value": "25",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "createGroup · Create group",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M3 · node:update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"web-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/node-groups/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "node-groups",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "editGroup · Rename group",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M3 · node:update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"web-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/node-groups/{{node_groups_id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "node-groups",
+                "{{node_groups_id}}",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "removeGroup · Remove group",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M3 · node:delete",
+            "url": {
+              "raw": "{{baseUrl}}/node-groups/{{node_groups_id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "node-groups",
+                "{{node_groups_id}}",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "summary · Read scoped dashboard summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M3 · dashboard:read",
+            "url": {
+              "raw": "{{baseUrl}}/dashboard/summary/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard",
+                "summary",
+                ""
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Playbooks",
+      "item": [
+        {
+          "name": "catalog · Browse playbooks",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M4 · playbook:read",
+            "url": {
+              "raw": "{{baseUrl}}/playbooks/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "playbooks",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "enabled",
+                  "value": "True",
+                  "disabled": true
+                },
+                {
+                  "key": "risk_level",
+                  "value": "low",
+                  "disabled": true
+                },
+                {
+                  "key": "tag",
+                  "value": "sample",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "page_size",
+                  "value": "25",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "syncCatalog · Sync registered catalog directory",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M4 · playbook:manage",
+            "url": {
+              "raw": "{{baseUrl}}/playbooks/sync/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "playbooks",
+                "sync",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "playbook · Read schema and risk",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M4 · playbook:read",
+            "url": {
+              "raw": "{{baseUrl}}/playbooks/{{playbooks_slug}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "playbooks",
+                "{{playbooks_slug}}",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "editPlaybook · Update catalog metadata",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M4 · playbook:manage",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/playbooks/{{playbooks_slug}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "playbooks",
+                "{{playbooks_slug}}",
+                ""
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Jobs",
+      "item": [
+        {
+          "name": "jobs · Search jobs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M4 · job:read",
+            "url": {
+              "raw": "{{baseUrl}}/jobs/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "jobs",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "pending_approval",
+                  "disabled": true
+                },
+                {
+                  "key": "playbook",
+                  "value": "system_info",
+                  "disabled": true
+                },
+                {
+                  "key": "node",
+                  "value": "11111111-1111-4111-8111-111111111111",
+                  "disabled": true
+                },
+                {
+                  "key": "created_by",
+                  "value": "11111111-1111-4111-8111-111111111111",
+                  "disabled": true
+                },
+                {
+                  "key": "date_from",
+                  "value": "2027-01-01T00:00:00Z",
+                  "disabled": true
+                },
+                {
+                  "key": "date_to",
+                  "value": "2027-01-01T01:00:00Z",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "page_size",
+                  "value": "25",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "launch · Submit a frozen execution request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M4 · job:create · D-13 applies. High and critical jobs stay blocked before M6.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playbook\": \"system_info\",\n  \"targets\": {\n    \"node_ids\": [\n      \"11111111-1111-4111-8111-111111111111\"\n    ]\n  },\n  \"params\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/jobs/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "jobs",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "job · Read job and target results",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M4 · job:read",
+            "url": {
+              "raw": "{{baseUrl}}/jobs/{{jobs_id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "jobs",
+                "{{jobs_id}}",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "cancelJob · Cancel an eligible job",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M4 · job:cancel",
+            "url": {
+              "raw": "{{baseUrl}}/jobs/{{jobs_id}}/cancel/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "jobs",
+                "{{jobs_id}}",
+                "cancel",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "jobLogs · Page redacted job output",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M4 · job:read",
+            "url": {
+              "raw": "{{baseUrl}}/jobs/{{jobs_id}}/logs/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "jobs",
+                "{{jobs_id}}",
+                "logs",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "after_sequence",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "page_size",
+                  "value": "25",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Terminal",
+      "item": [
+        {
+          "name": "terminalIdentity · Set distinct restricted terminal identity",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M5 · credential:terminal_write",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ssh_user\": \"alam_terminal\",\n  \"credential\": {\n    \"type\": \"ssh_private_key\",\n    \"private_key\": \"{{private_key}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/nodes/{{nodes_id}}/terminal-credentials/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "nodes",
+                "{{nodes_id}}",
+                "terminal-credentials",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "openTerminal · Issue single-use ticket after fresh MFA",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M5 · node:terminal_open · D-11 and D-12. Trusted node, distinct identity and recent MFA required.",
+            "url": {
+              "raw": "{{baseUrl}}/nodes/{{nodes_id}}/terminal/sessions/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "nodes",
+                "{{nodes_id}}",
+                "terminal",
+                "sessions",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "sessions · List own sessions or all with session_read_all",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M5 · terminal:session_read · Own only. Other users or live sessions require terminal:session_read_all.",
+            "url": {
+              "raw": "{{baseUrl}}/nodes/{{nodes_id}}/terminal/sessions/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "nodes",
+                "{{nodes_id}}",
+                "terminal",
+                "sessions",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "page_size",
+                  "value": "25",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "session · Read own metadata or all with session_read_all",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M5 · terminal:session_read · Own only. Other users or live sessions require terminal:session_read_all.",
+            "url": {
+              "raw": "{{baseUrl}}/terminal/sessions/{{sessions_id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "terminal",
+                "sessions",
+                "{{sessions_id}}",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "closeSession · Close own terminal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M5 · node:terminal_close · Owner only.",
+            "url": {
+              "raw": "{{baseUrl}}/terminal/sessions/{{sessions_id}}/close/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "terminal",
+                "sessions",
+                "{{sessions_id}}",
+                "close",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "revokeSession · Revoke terminal and disconnect",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M5 · terminal:revoke",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Reviewed lab request\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/terminal/sessions/{{sessions_id}}/revoke/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "terminal",
+                "sessions",
+                "{{sessions_id}}",
+                "revoke",
+                ""
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Governance",
+      "item": [
+        {
+          "name": "approveJob · Approve exact request revision",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M6 · job:approve · Fresh matching revision, reason and separate active Admin required.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"request_revision\": \"11111111-1111-4111-8111-111111111111\",\n  \"reason\": \"Reviewed lab request\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/jobs/{{jobs_id}}/approve/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "jobs",
+                "{{jobs_id}}",
+                "approve",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "rejectJob · Reject exact request revision",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M6 · job:approve · Fresh matching revision, reason and separate active Admin required.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"request_revision\": \"11111111-1111-4111-8111-111111111111\",\n  \"reason\": \"Reviewed lab request\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/jobs/{{jobs_id}}/reject/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "jobs",
+                "{{jobs_id}}",
+                "reject",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "metrics · Read authorized snapshots",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M6 · metrics:read",
+            "url": {
+              "raw": "{{baseUrl}}/metrics/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "metrics",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "page_size",
+                  "value": "25",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "notices · List own notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "M6 · dashboard:read",
+            "url": {
+              "raw": "{{baseUrl}}/notifications/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "page_size",
+                  "value": "25",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "CSV import",
+      "item": [
+        {
+          "name": "previewImport · Preview CSV and report invalid rows",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-01 · node:import",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"csv\": \"name,hostname,ip_address,ssh_port,ssh_user,credential_id\\nweb-01,web-01.example.invalid,192.0.2.10,22,alam,11111111-1111-4111-8111-111111111111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/nodes/import/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "nodes",
+                "import",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "confirmImport · Register selected valid rows as unverified",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-01 · node:import + node:create · Check each credential reference and row against the current principal.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"preview_id\": \"11111111-1111-4111-8111-111111111111\",\n  \"rows\": [\n    1\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/nodes/import/confirm/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "nodes",
+                "import",
+                "confirm",
+                ""
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Services",
+      "item": [
+        {
+          "name": "services · List service states",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-03 · service:read + node:read",
+            "url": {
+              "raw": "{{baseUrl}}/nodes/{{nodes_id}}/services/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "nodes",
+                "{{nodes_id}}",
+                "services",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "page_size",
+                  "value": "25",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "changeService · Submit catalog service change",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-03 · service:manage + job:create",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"service\": \"nginx\",\n  \"action\": \"start\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/nodes/{{nodes_id}}/services/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "nodes",
+                "{{nodes_id}}",
+                "services",
+                ""
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Packages",
+      "item": [
+        {
+          "name": "packages · List installed versions and available updates",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-04 · package:read + node:read",
+            "url": {
+              "raw": "{{baseUrl}}/nodes/{{nodes_id}}/packages/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "nodes",
+                "{{nodes_id}}",
+                "packages",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "sample",
+                  "disabled": true
+                },
+                {
+                  "key": "update_available",
+                  "value": "True",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "page_size",
+                  "value": "25",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "updatePackages · Submit selected eligible updates",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-04 · package:update + job:create",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"packages\": [\n    \"git\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/nodes/{{nodes_id}}/packages/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "nodes",
+                "{{nodes_id}}",
+                "packages",
+                ""
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Schedules",
+      "item": [
+        {
+          "name": "listSchedule · List schedules",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-05 · schedule:read",
+            "url": {
+              "raw": "{{baseUrl}}/schedules/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "schedules",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "page_size",
+                  "value": "25",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "createSchedule · Create schedule",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-05 · schedule:manage + job:create",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"web-01\",\n  \"cron\": \"0 2 * * *\",\n  \"timezone\": \"Asia/Dhaka\",\n  \"request\": {\n    \"playbook\": \"system_info\",\n    \"targets\": {\n      \"node_ids\": [\n        \"11111111-1111-4111-8111-111111111111\"\n      ]\n    },\n    \"params\": {}\n  },\n  \"enabled\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/schedules/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "schedules",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "toggleSchedule · Enable or pause schedule",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-05 · schedule:manage",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/schedules/{{schedules_id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "schedules",
+                "{{schedules_id}}",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "deleteSchedule · Remove schedule",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-05 · schedule:manage",
+            "url": {
+              "raw": "{{baseUrl}}/schedules/{{schedules_id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "schedules",
+                "{{schedules_id}}",
+                ""
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Retry",
+      "item": [
+        {
+          "name": "retryJob · Retry selected failed or unreachable nodes only",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-06 · job:retry + job:create + job:read",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"node_ids\": [\n    \"11111111-1111-4111-8111-111111111111\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/jobs/{{jobs_id}}/retry/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "jobs",
+                "{{jobs_id}}",
+                "retry",
+                ""
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Maintenance windows",
+      "item": [
+        {
+          "name": "listWindow · List maintenance windows",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-07 · window:read",
+            "url": {
+              "raw": "{{baseUrl}}/maintenance-windows/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "maintenance-windows",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "page_size",
+                  "value": "25",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "createWindow · Create maintenance window",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-07 · window:manage",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"web-01\",\n  \"targets\": {\n    \"node_ids\": [\n      \"11111111-1111-4111-8111-111111111111\"\n    ]\n  },\n  \"starts_at\": \"2027-01-01T00:00:00Z\",\n  \"ends_at\": \"2027-01-01T01:00:00Z\",\n  \"timezone\": \"Asia/Dhaka\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/maintenance-windows/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "maintenance-windows",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "deleteWindow · Remove maintenance window",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-07 · window:manage",
+            "url": {
+              "raw": "{{baseUrl}}/maintenance-windows/{{maintenance_windows_id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "maintenance-windows",
+                "{{maintenance_windows_id}}",
+                ""
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Alert rules",
+      "item": [
+        {
+          "name": "listAlert · List alert rules",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-08 · alert:read",
+            "url": {
+              "raw": "{{baseUrl}}/alert-rules/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "alert-rules",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "page_size",
+                  "value": "25",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "createAlert · Create alert rule",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-08 · alert:manage",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targets\": {\n    \"node_ids\": [\n      \"11111111-1111-4111-8111-111111111111\"\n    ]\n  },\n  \"metric\": \"cpu\",\n  \"threshold\": 85,\n  \"duration_seconds\": 300,\n  \"enabled\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/alert-rules/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "alert-rules",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "toggleAlert · Enable or pause alert rule",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-08 · alert:manage",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/alert-rules/{{alert_rules_id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "alert-rules",
+                "{{alert_rules_id}}",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "deleteAlert · Remove alert rule",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-08 · alert:manage",
+            "url": {
+              "raw": "{{baseUrl}}/alert-rules/{{alert_rules_id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "alert-rules",
+                "{{alert_rules_id}}",
+                ""
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Server logs",
+      "item": [
+        {
+          "name": "serverLogs · Read redacted client service records",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-09 · server_log:read + node:read",
+            "url": {
+              "raw": "{{baseUrl}}/nodes/{{nodes_id}}/logs/?service=nginx&date_from=2027-01-01T00:00:00Z&date_to=2027-01-01T01:00:00Z",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "nodes",
+                "{{nodes_id}}",
+                "logs",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "service",
+                  "value": "nginx",
+                  "disabled": false
+                },
+                {
+                  "key": "date_from",
+                  "value": "2027-01-01T00:00:00Z",
+                  "disabled": false
+                },
+                {
+                  "key": "date_to",
+                  "value": "2027-01-01T01:00:00Z",
+                  "disabled": false
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "page_size",
+                  "value": "25",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Backups",
+      "item": [
+        {
+          "name": "backups · List client backups",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-10 · backup:read",
+            "url": {
+              "raw": "{{baseUrl}}/backups/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "backups",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "node",
+                  "value": "11111111-1111-4111-8111-111111111111",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "page_size",
+                  "value": "25",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "backup · Request client backup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-10 · backup:create + job:create",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"node_id\": \"11111111-1111-4111-8111-111111111111\",\n  \"retention_days\": 7\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/backups/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "backups",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "restore · Submit high-risk restore to original node",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-10 · backup:restore + job:create",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"node_id\": \"11111111-1111-4111-8111-111111111111\",\n  \"reason\": \"Reviewed lab request\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/backups/{{backups_id}}/restore/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "backups",
+                "{{backups_id}}",
+                "restore",
+                ""
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Comparison",
+      "item": [
+        {
+          "name": "compare · Compare two authorized snapshots",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-11 · node:compare + node:read",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"left_node_id\": \"11111111-1111-4111-8111-111111111111\",\n  \"right_node_id\": \"22222222-2222-4222-8222-222222222222\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/nodes/compare/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "nodes",
+                "compare",
+                ""
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Drift",
+      "item": [
+        {
+          "name": "drift · Read baseline differences",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-12 · drift:read + node:read",
+            "url": {
+              "raw": "{{baseUrl}}/drift/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "drift",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "node",
+                  "value": "11111111-1111-4111-8111-111111111111",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "page_size",
+                  "value": "25",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "createBaseline · Pin reviewed snapshot version",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-12 · drift:manage + node:read",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"node_id\": \"11111111-1111-4111-8111-111111111111\",\n  \"name\": \"web-01\",\n  \"snapshot_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/drift/baselines/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "drift",
+                "baselines",
+                ""
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Files",
+      "item": [
+        {
+          "name": "files · Browse approved directories",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-13 · file:read + node:read",
+            "url": {
+              "raw": "{{baseUrl}}/nodes/{{nodes_id}}/files/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "nodes",
+                "{{nodes_id}}",
+                "files",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "directory_id",
+                  "value": "11111111-1111-4111-8111-111111111111",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "page_size",
+                  "value": "25",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "writeFile · Submit high-risk approved artifact placement",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-13 · file:write + job:create",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"directory_id\": \"11111111-1111-4111-8111-111111111111\",\n  \"artifact_id\": \"11111111-1111-4111-8111-111111111111\",\n  \"filename\": \"app.conf\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/nodes/{{nodes_id}}/files/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "nodes",
+                "{{nodes_id}}",
+                "files",
+                ""
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Templates",
+      "item": [
+        {
+          "name": "templates · List installation templates",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-14 · template:read",
+            "url": {
+              "raw": "{{baseUrl}}/templates/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "templates",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "page_size",
+                  "value": "25",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "template · Create a versioned catalog template",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-14 · template:manage + playbook:read",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"web-01\",\n  \"playbook\": \"system_info\",\n  \"playbook_version\": 1,\n  \"params\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/templates/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "templates",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "launchTemplate · Launch exact template version",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-14 · template:read + job:create",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": 1,\n  \"targets\": {\n    \"node_ids\": [\n      \"11111111-1111-4111-8111-111111111111\"\n    ]\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/templates/{{templates_id}}/launch/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "templates",
+                "{{templates_id}}",
+                "launch",
+                ""
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI",
+      "item": [
+        {
+          "name": "propose · Explain sanitized facts and propose an action",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-15 · ai:propose + node:read",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"Summarize the latest failed job\",\n  \"node_ids\": [\n    \"11111111-1111-4111-8111-111111111111\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ai/proposals/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "proposals",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "submitProposal · Submit reviewed proposal for independent approval",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "OPS-15 · ai:propose + job:create · Require explicit human submission and independent review.",
+            "url": {
+              "raw": "{{baseUrl}}/ai/proposals/{{proposals_id}}/submit/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "proposals",
+                "{{proposals_id}}",
+                "submit",
+                ""
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Streaming",
+      "item": [
+        {
+          "name": "logTicket · Issue read-only stream ticket",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Future · job:read",
+            "url": {
+              "raw": "{{baseUrl}}/jobs/{{jobs_id}}/logs/ticket/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "jobs",
+                "{{jobs_id}}",
+                "logs",
+                "ticket",
+                ""
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Webhooks",
+      "item": [
+        {
+          "name": "listHook · List webhooks",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Future · webhook:read",
+            "url": {
+              "raw": "{{baseUrl}}/webhooks/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "webhooks",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "page_size",
+                  "value": "25",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "createHook · Create webhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Future · webhook:manage",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"destination_id\": \"11111111-1111-4111-8111-111111111111\",\n  \"events\": [\n    \"job.finished\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/webhooks/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "webhooks",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "toggleHook · Enable or pause webhook",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Future · webhook:manage",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/webhooks/{{webhooks_id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "webhooks",
+                "{{webhooks_id}}",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "deleteHook · Remove webhook",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Future · webhook:manage",
+            "url": {
+              "raw": "{{baseUrl}}/webhooks/{{webhooks_id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "webhooks",
+                "{{webhooks_id}}",
+                ""
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Access tokens",
+      "item": [
+        {
+          "name": "tokens · List own token metadata",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Future · token:manage",
+            "url": {
+              "raw": "{{baseUrl}}/access-tokens/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "access-tokens",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "page_size",
+                  "value": "25",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "issueToken · Issue scoped read token after step-up",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Future · token:manage · Require fresh TOTP. Intersect requested read scopes with issuer grants.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"web-01\",\n  \"scopes\": [\n    \"node:read\"\n  ],\n  \"expires_at\": \"2027-01-15T00:00:00Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/access-tokens/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "access-tokens",
+                ""
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "revokeToken · Revoke own integration token",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Future · token:manage",
+            "url": {
+              "raw": "{{baseUrl}}/access-tokens/{{access_tokens_id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "access-tokens",
+                "{{access_tokens_id}}",
+                ""
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://alam.example.invalid/api/v1"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "csrfToken",
+      "value": ""
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "otp",
+      "value": ""
+    },
+    {
+      "key": "users_id",
+      "value": "11111111-1111-4111-8111-111111111111"
+    },
+    {
+      "key": "current_password",
+      "value": ""
+    },
+    {
+      "key": "new_password",
+      "value": ""
+    },
+    {
+      "key": "private_key",
+      "value": ""
+    },
+    {
+      "key": "nodes_id",
+      "value": "11111111-1111-4111-8111-111111111111"
+    },
+    {
+      "key": "probes_id",
+      "value": "11111111-1111-4111-8111-111111111111"
+    },
+    {
+      "key": "node_groups_id",
+      "value": "11111111-1111-4111-8111-111111111111"
+    },
+    {
+      "key": "playbooks_slug",
+      "value": "system_info"
+    },
+    {
+      "key": "jobs_id",
+      "value": "11111111-1111-4111-8111-111111111111"
+    },
+    {
+      "key": "sessions_id",
+      "value": "11111111-1111-4111-8111-111111111111"
+    },
+    {
+      "key": "schedules_id",
+      "value": "11111111-1111-4111-8111-111111111111"
+    },
+    {
+      "key": "maintenance_windows_id",
+      "value": "11111111-1111-4111-8111-111111111111"
+    },
+    {
+      "key": "alert_rules_id",
+      "value": "11111111-1111-4111-8111-111111111111"
+    },
+    {
+      "key": "backups_id",
+      "value": "11111111-1111-4111-8111-111111111111"
+    },
+    {
+      "key": "templates_id",
+      "value": "11111111-1111-4111-8111-111111111111"
+    },
+    {
+      "key": "proposals_id",
+      "value": "11111111-1111-4111-8111-111111111111"
+    },
+    {
+      "key": "webhooks_id",
+      "value": "11111111-1111-4111-8111-111111111111"
+    },
+    {
+      "key": "access_tokens_id",
+      "value": "11111111-1111-4111-8111-111111111111"
+    }
+  ]
+}

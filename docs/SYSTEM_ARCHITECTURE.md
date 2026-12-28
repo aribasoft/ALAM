@@ -10,7 +10,8 @@
 
 ALAM is a **modular monolith backend + SPA frontend + asynchronous execution tier**:
 
-- **One Django project** with domain apps (`nodes`, `automation`, `execution`, `authentication`, `monitoring`, `audit`) — a modular monolith, not microservices. This matches the layout proposed in `README.md:187-231` and keeps transactions, auth, and deployment simple.
+- **One Django project** with domain apps (`nodes`, `automation`, `execution`, `authentication`, `monitoring`, `terminal`, `audit`) — a modular monolith, not microservices. This matches the layout proposed in `README.md:187-231` and keeps transactions, auth, and deployment simple.
+- **Two backend runtimes:** `alam-api` (gunicorn WSGI) serves REST; `alam-terminal` (Daphne/Channels ASGI) serves WebSocket terminal sessions only. This operational split is resolved in D-07/D-10 and is not a module boundary or a microservice split; both use the same Django project and database.
 - **Asynchronous job execution** through Celery workers so HTTP requests never block on Ansible.
 - **Playbook-driven automation** through Ansible Runner as the only mechanism that touches client hosts.
 - **SPA frontend** (React + TypeScript) served statically, talking to the versioned REST API.
@@ -27,25 +28,26 @@ ALAM is a **modular monolith backend + SPA frontend + asynchronous execution tie
 
 ## 1A. Browser terminal extension
 
-ALAM also provides a policy-controlled browser terminal:
+ALAM also provides a policy-controlled browser terminal, resolved in D-02/D-03/D-07/D-08:
 
-- Browser → Nginx: HTTPS REST and WebSocket traffic.
-- Django ASGI: authenticate, authorize, create terminal session, and bridge events.
-- Terminal worker: open SSH/PTY with an envelope-decrypted node credential in memory only.
-- SSH: host-key-verified connection to the registered client host.
-- PostgreSQL: persist session metadata and redacted audit events.
-- Redis: coordinate session presence and terminal-worker messages.
+- Browser → Nginx: HTTPS REST for session creation and a WebSocket upgrade at the terminal route.
+- `alam-api` (WSGI): authenticates the user, requires recent MFA step-up, checks `node:terminal_open` and node policy, and returns a short-lived single-use ticket. The ticket travels in the WebSocket's first auth frame, never in a URL.
+- `alam-terminal` (Daphne/Channels ASGI): validates the ticket, opens the PTY with `asyncssh` in-process using the envelope-decrypted node credential in memory only, and bridges terminal I/O.
+- SSH: host-key-verified connection to the registered client host; no trust-on-first-use from the terminal (the key must have been verified during node onboarding).
+- PostgreSQL: persist session metadata and redacted events.
+- Redis: channel layer and session presence; it is not the source of truth.
 
-The terminal is a separate PTY channel. It must not become an arbitrary shell command endpoint in the REST API or an extra Ansible execution mechanism.
+The terminal is a separate PTY channel. It must not become an arbitrary shell command endpoint in the REST API or an extra Ansible execution mechanism. `alam-terminal` is a constrained runtime, not a separate domain service; there is no terminal Celery worker.
 
 Required controls:
 
-- `node:terminal_open`/close/input permissions checked server-side.
-- MFA for terminal session creation where policy requires it.
-- Explicit host-key confirmation before the first terminal connection.
-- Idle timeout and maximum session duration.
-- Process isolation and session-owned SSH credential cleanup.
-- Redacted terminal session summary and append-only audit events.
+- `node:terminal_open`, `node:terminal_resize`, `node:terminal_input`, and `node:terminal_close` checked server-side; Viewer denied; Operator only when explicitly granted.
+- Recent MFA step-up (TOTP within 5 minutes) at session open; node/role policy may restrict access but cannot weaken this, host-key checks, or audit.
+- Verified host key before any terminal connection.
+- Idle timeout (default 10 minutes) and maximum session duration (default 2 hours); a node policy may only shorten them.
+- Unprivileged service with systemd sandboxing; session-owned SSH credential material cleared on close.
+- Redacted terminal metadata/summaries and append-only audit events; raw output capture disabled by default and 30-day retention (D-08).
+- No playbook approval gate on terminal opening; `TerminalPolicy` has no `approval_required` field.
 
 ---
 
@@ -57,7 +59,8 @@ flowchart LR
     subgraph master["Master Node — Ubuntu Server 24.04 LTS"]
         ui["React SPA<br/>(ARIBA Control Center)"]
         nginx["Nginx<br/>reverse proxy + TLS"]
-        api["Django REST API<br/>(DRF)"]
+        api["Django REST API<br/>(DRF, gunicorn WSGI)"]
+        terminal["alam-terminal<br/>(Channels/Daphne ASGI + asyncssh)"]
         worker["Celery worker(s)<br/>+ Celery beat (scheduled jobs)"]
         runner["Ansible Runner<br/>process (unprivileged user)"]
         db[("PostgreSQL")]
@@ -76,10 +79,16 @@ flowchart LR
     admin -->|HTTPS| nginx
     nginx -->|static| ui
     nginx -->|"HTTPS /api/v1"| api
+    nginx -->|"WebSocket /ws/v1/terminal/sessions/{session_id}/"| terminal
     api --> db
     api --> redis
     api --> audit
     api -->|"enqueue job"| redis
+    terminal --> db
+    terminal --> redis
+    terminal -->|"SSH/PTY, verified host key"| c1
+    terminal -->|"SSH/PTY, verified host key"| c2
+    terminal -->|"SSH/PTY, verified host key"| c3
     worker -->|"consume task"| redis
     worker --> runner
     runner --> ansible
@@ -102,8 +111,9 @@ flowchart LR
 | Component | Responsibility | Must NOT do | Status |
 |---|---|---|---|
 | **React SPA** | Render dashboard, node/playbook/job views; call API; handle auth token storage policy | Talk to Ansible, DB, or SSH directly; hold secrets | Planned |
-| **Nginx** | TLS termination, serve SPA static files, proxy `/api/` to backend, upload size limits, security headers | Make authorization decisions | Planned |
-| **Django REST API** | Validate requests, authenticate, authorize (RBAC), CRUD nodes/groups/playbooks, enqueue jobs, expose job status/logs, audit actions | Execute playbooks inline; spawn shell commands from user input | Planned |
+| **Nginx** | TLS termination, serve SPA static files, proxy `/api/` to `alam-api`, proxy the terminal WebSocket route to `alam-terminal`, upload size limits, security headers | Make authorization decisions | Planned |
+| **Django REST API (`alam-api`)** | Validate requests, authenticate, authorize (RBAC), CRUD nodes/groups/playbooks, enqueue jobs, expose job status/logs, issue single-use terminal tickets after MFA step-up, audit actions | Execute playbooks inline; spawn shell commands from user input; hold terminal PTYs | Planned |
+| **Terminal service (`alam-terminal`)** | Validate terminal tickets; authorize/resize/input/close PTY sessions; run `asyncssh` in-process; persist sessions/events; enforce idle/max limits | Serve the REST API; run Celery jobs; run Ansible; accept a ticket in a URL; connect to an unverified host key | Planned |
 | **Celery worker** | Consume job tasks, invoke Ansible Runner, persist per-host results/logs, update job state | Serve HTTP; accept unregistered playbooks | Planned |
 | **Celery beat** | Schedule recurring jobs (e.g., periodic health collection) — M6 | Run ad-hoc jobs | Planned |
 | **Ansible Runner** | Execute one playbook against one job's target list with a generated inventory and timeout | Run as root of the Master Node; receive arbitrary `extra_vars` | Planned |
@@ -147,7 +157,7 @@ flowchart TB
 
 | Boundary | Threat | Control (design) |
 |---|---|---|
-| Browser → Nginx/API | Credential theft, CSRF, XSS, token replay | HTTPS only; short-lived JWT + refresh rotation; CSP; no token in localStorage if a safer cookie-based option is selected (decision at M2 — see `AUTHENTICATION_AND_RBAC.md`) |
+| Browser → Nginx/API | Credential theft, CSRF, XSS, token replay | HTTPS only; short-lived JWT + refresh rotation; CSP; in-memory access and HttpOnly refresh cookie per ADR-001 |
 | API → Redis/DB | Injection, unauthorized state change | ORM parameterized queries; server-side validation; RBAC on every view |
 | Worker → SSH → Client | MITM, key theft, privilege escalation on client | Host-key pinning; encrypted key storage with decryption only in worker memory; dedicated automation account with scoped sudo |
 | Playbook content → Client | Malicious playbook / extra_vars injection | Playbook registry allow-list; parameter schemas; no free-form command execution |
@@ -167,8 +177,9 @@ backend/
 ├── nodes/                   # Node + NodeGroup models, SSH connectivity service, serializers, views
 ├── automation/              # Playbook registry, parameter schemas, catalog sync
 ├── execution/               # Job model, Celery tasks, Ansible Runner wrapper, log capture
-├── authentication/          # User model, roles/permissions, token endpoints, MFA (planned)
-├── monitoring/              # Metric collection models/endpoints (M6)
+├── authentication/          # User model, dedicated Role model, permissions, token endpoints, MFA (planned)
+├── monitoring/              # NodeSnapshot collection/read API and health checks; no NodeMetric model (M3/M6)
+├── terminal/                # TerminalPolicy/Session/Event, REST ticket creation, Channels consumer, asyncssh bridge (M5)
 └── audit/                   # AuditEvent model, middleware/signals, read API
 ```
 
@@ -234,10 +245,12 @@ sequenceDiagram
     API->>SEC: Encrypt private key (envelope)
     API->>DB: Save Node + encrypted credential (never log key)
     API-->>S: 201 Created (credential fingerprint only)
+    API->>W: Collect candidate host key without authentication
+    Note over S,API: Admin confirms fingerprint from independent source (D-11)
     O->>S: Click "Test connection"
     S->>API: POST /api/v1/nodes/{id}/test-connection/
     API->>W: Enqueue connectivity probe
-    W->>C: SSH (key auth, verify host key)
+    W->>C: SSH (verify pinned host key before key auth)
     C-->>W: OK / error
     W->>DB: Persist connection test result
     API-->>S: 202 Accepted (job/probe id)
@@ -259,9 +272,13 @@ sequenceDiagram
     O->>API: POST /api/v1/jobs/ {playbook, targets, params}
     API->>API: Authorize job:create; playbook must be registered + enabled
     API->>API: Validate params against playbook parameter schema
-    API->>DB: Create ExecutionJob (status=queued) + targets
+    API->>DB: Freeze inputs and targets per D-13
+    opt Gated request
+        API->>DB: Save pending_approval
+        Note over API,DB: Continue only after independent approval
+    end
+    API->>DB: Commit queued state
     API->>R: Enqueue execute_job(job_id)
-    API-->>O: 201 Created job id
     W->>R: Consume task
     W->>DB: Transition queued → running (atomic, only one winner)
     W->>DB: Load targets + decrypt SSH keys into private temp dir (0700)
@@ -289,7 +306,7 @@ sequenceDiagram
 | Inventory is generated from DB into a per-job, per-run temp file with `0600` | Avoids shared mutable inventory and inventory injection |
 | Per-job timeout and cancellation flag | Bounds runaway tasks |
 | Runner executes as an unprivileged OS user (no shell access to Master as root) | Limits blast radius of a playbook bug |
-| Host key verification enabled (`StrictHostKeyChecking=yes`) with fingerprint recorded at registration | MITM protection |
+| Host key verification enabled (`StrictHostKeyChecking=yes`) with independently confirmed public key per D-11 | MITM protection |
 | No `shell`/`command` module calls with interpolated untrusted input | Command injection prevention |
 
 ---
@@ -326,17 +343,21 @@ See `DATABASE_DESIGN.md` for the ER diagram. High-level entities:
 ```mermaid
 flowchart LR
     user([Browser]) -->|443/tcp| nginx["Nginx<br/>(TLS)"]
-    nginx -->|unix socket / 127.0.0.1| gunicorn["gunicorn (Django)<br/>systemd service"]
+    nginx -->|unix socket / 127.0.0.1| gunicorn["alam-api<br/>gunicorn WSGI<br/>systemd service"]
+    nginx -->|WebSocket upgrade, loopback| daphne["alam-terminal<br/>Daphne ASGI<br/>systemd service"]
     gunicorn --> pg[("PostgreSQL<br/>127.0.0.1:5432")]
     gunicorn --> redis[("Redis<br/>127.0.0.1:6379")]
+    daphne --> pg
+    daphne --> redis
     celery["celery worker<br/>systemd service (unprivileged user)"] --> redis
     beat["celery beat<br/>systemd service"] --> redis
     celery -->|22/tcp SSH| clients["Client nodes"]
+    daphne -->|22/tcp SSH/PTY| clients
 ```
 
-- **M7 baseline:** Nginx + gunicorn + Celery worker + Celery beat + PostgreSQL + Redis as systemd services on the Master Node. Docker Compose remains an alternative in `deployment/docker/` (not present yet).
-- **Network exposure:** only 443/tcp (and 80/tcp redirect) on the Master Node; PostgreSQL/Redis bound to loopback or a private interface.
-- **Process isolation:** worker runs as a dedicated user; SSH private keys are decrypted only in worker memory/private temp dir.
+- **M7 baseline:** Nginx + `alam-api` (gunicorn) + `alam-terminal` (Daphne) + Celery worker + Celery beat + PostgreSQL + Redis as systemd services on the Master Node. Docker Compose remains an alternative in `deployment/docker/` (not present yet). The terminal service exists for the full M7 release; its application code lands in M5.
+- **Network exposure:** only 443/tcp (and 80/tcp redirect) on the Master Node; PostgreSQL/Redis and the `alam-terminal` listener are bound to loopback or a private interface.
+- **Process isolation:** worker, terminal, API, and beat run as unprivileged service users under systemd sandboxing; SSH private keys are decrypted only in worker or terminal memory/private temp dir.
 - Full details in `RELEASE_AND_DEPLOYMENT.md`.
 
 ---
@@ -345,9 +366,10 @@ flowchart LR
 
 | Failure | Expected behavior (Planned) |
 |---|---|
-| Redis down | API can still read state; job creation returns 503 and is audited; queued jobs wait once Redis returns |
+| Redis down | API can still read state; job creation returns 503 and is audited; queued jobs wait once Redis returns; new terminal sessions fail closed with 503 and existing terminal sessions are closed |
 | Worker down | Jobs remain `queued`; reconciler marks stale `running` jobs after grace period |
-| PostgreSQL down | API returns 503; no partial writes |
+| Terminal service down | Existing terminal sessions close; no new session ticket can be redeemed; REST API and jobs remain available; Nginx returns 503 for the WebSocket upgrade |
+| PostgreSQL down | API returns 503; no partial writes; terminal sessions fail closed |
 | Client unreachable | Job reports per-host unreachable error; other hosts still run (Ansible default behavior) |
 | Playbook fails mid-run | Job recorded `failed` with captured stdout/stderr; no automatic retry on state-changing playbooks |
 | Master Node reboot | systemd restarts services; reconciler recovers stale jobs |
@@ -367,12 +389,13 @@ flowchart LR
 
 | ID | Decision needed | Recommended default |
 |---|---|---|
-| ADR-001 | Token storage in SPA: memory + refresh cookie vs localStorage | Choose one at M2 and document in `AUTHENTICATION_AND_RBAC.md` |
+| ADR-001 | SPA token storage | In-memory access and rotating HttpOnly refresh cookie per `AUTHENTICATION_AND_RBAC.md` |
 | ADR-002 | Celery result backend usage: DB-authoritative vs Redis results | DB authoritative; Redis for transport only |
 | ADR-003 | Runner isolation: dedicated OS user on host vs container | Dedicated unprivileged OS user for MVP; container as hardening option |
 | ADR-004 | Playbook source of truth: git repo directory vs DB content | Repo directory on Master (checked-in `ansible/playbooks/`), DB stores metadata |
-| ADR-005 | Approval workflow scope (which playbooks need approval) | High-risk playbooks (e.g., SSH config, user disable) require approval starting M6 |
+| ADR-005 | Approval workflow scope (which playbooks need approval) | D-13 high and critical jobs require independent approval in M6 and stay disabled before M6 |
 | ADR-006 | Multi-node job model | `ExecutionJob` → N `JobTarget` rows |
 | ADR-007 | Ansible inventory format | Generated YAML per run from DB; never hand-edited on the server |
+| ADR-008 | Browser terminal transport and service topology | **Resolved (D-07/D-10):** `alam-api` WSGI + `alam-terminal` Channels/Daphne ASGI; in-process `asyncssh`; Redis channel layer; PostgreSQL state |
 
 Each accepted decision should be recorded in `docs/adr/` (planned) using the `alam-software-architect` skill.

@@ -104,7 +104,7 @@ Rules:
 | Control | Requirement |
 |---|---|
 | Host-key verification | `StrictHostKeyChecking=yes` with fingerprint recorded at registration/confirmation; mismatch blocks and audits (see `LINUX_SERVER_MANAGEMENT.md` §3.2) |
-| Per-job known_hosts | Generated from DB fingerprints; no shared mutable `known_hosts` |
+| Per-job known_hosts | Generated from verified host public keys and endpoint bindings (D-11); no shared mutable `known_hosts` |
 | Key-only SSH auth | Password auth to clients is not supported by the platform |
 | Dedicated automation user | `alam` (or configured) with scoped sudo; no root SSH login |
 | Runner isolation | Unprivileged OS user for workers/runners; separate working dirs per job (`0700`); process group termination on cancel/timeout |
@@ -151,7 +151,7 @@ Rules:
 ## 9. Web application hardening (frontend + API)
 
 - CSP, XSS-safe rendering (React escaping; no `dangerouslySetInnerHTML` on untrusted log/output content — use text rendering).
-- CSRF: if cookie-based refresh/session is chosen, CSRF protections required; with pure Authorization-header JWT, CSRF risk is limited but XSS becomes token-theft risk — see `AUTHENTICATION_AND_RBAC.md` for the token storage decision (ADR-001).
+- ADR-001 requires CSRF checks on login, refresh and logout. Keep access tokens in memory and rotating refresh tokens in a Secure, HttpOnly, SameSite=Strict cookie.
 - CORS restricted to the SPA origin in dev; production same-origin via Nginx.
 - No directory listing; no stack traces in production error responses (`DEBUG=false`); errors carry `request_id` and are logged server-side.
 - Rate limiting on auth and job creation endpoints.
@@ -190,7 +190,7 @@ Required controls:
 | Session hijacking | Authenticated WebSocket handshake, short-lived session token, origin validation, server-side session binding |
 | Unauthorized terminal | `node:terminal_open` and related permissions; MFA policy; node/group policy; default-deny |
 | Host MITM | Explicit host-key fingerprint confirmation and strict host-key verification |
-| Credential exposure | Envelope-decrypted SSH key only in terminal worker memory; never serialized to browser/API/log |
+| Credential exposure | Envelope-decrypted SSH key only in `alam-terminal` service memory; never serialized to browser/API/log |
 | Privilege abuse | Dedicated automation account, scoped sudo, no passwordless ALL in production |
 | Session persistence | Idle timeout, maximum duration, close-on-revocation/logout, reconnect session validation |
 | Sensitive output | Redacted command summaries, configurable transcript retention, secret patterns, no private-key output |

@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+exec docker compose -p alam-dev --env-file .env -f deployment/docker/compose.yaml "$@"

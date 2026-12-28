@@ -58,10 +58,11 @@ A backup that has never been restored is not a backup.
 ```bash
 # 1. Provision Ubuntu 24.04 + install ALAM release version (see RELEASE_AND_DEPLOYMENT.md)
 # 2. Stop application services
-sudo systemctl stop alam-api alam-worker alam-beat 2>/dev/null || true
+sudo systemctl stop alam-api alam-terminal alam-worker alam-beat 2>/dev/null || true
 
 # 3. Restore the environment file (from secret backup)
-sudo install -m 600 -o root -g root /secure/alam.env /etc/alam/alam.env
+sudo install -d -m 750 -o root -g alam /etc/alam
+sudo install -m 640 -o root -g alam /secure/alam.env /etc/alam/alam.env
 
 # 4. Create role/db and restore the dump
 sudo -u postgres createuser alam
@@ -73,10 +74,10 @@ cd /opt/alam/backend && .venv/bin/python manage.py migrate
 
 # 6. Restore deployment config (/etc/nginx/sites-enabled/alam.conf, systemd units, /opt/alam/ansible/)
 # 7. Start services
-sudo systemctl start alam-api alam-worker alam-beat
+sudo systemctl start alam-api alam-terminal alam-worker alam-beat
 ```
 
-> **Status:** Planned / Not Yet Verified. Service names (`alam-api`, `alam-worker`, `alam-beat`), paths (`/opt/alam`), and env file location (`/etc/alam/alam.env`) are proposals to be finalized in M7. Commands must be validated in a restore drill.
+> **Status:** Planned / Not Yet Verified. Service names (`alam-api`, `alam-terminal`, `alam-worker`, `alam-beat`), paths (`/opt/alam`), and env file `/etc/alam/alam.env` follow D-06/D-07/D-10 but are not implemented; commands must be validated in a restore drill.
 
 ### 4.2 Restore checklist
 

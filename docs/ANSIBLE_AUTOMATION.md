@@ -144,7 +144,12 @@ flowchart LR
     A["API: POST /api/v1/jobs/"] --> B{"RBAC: job:create?<br/>Playbook enabled?<br/>Params valid?"}
     B -- no --> B1["4xx error + audit"]
     B -- yes --> C["Resolve targets<br/>reject empty/disabled"]
-    C --> D["Create ExecutionJob<br/>status=queued"]
+    C --> P{"D-13 approval required?"}
+    P -- no --> D["Commit queued job"]
+    P -- yes --> A1["Require eligible independent Admin"]
+    A1 --> A2["pending_approval"]
+    A2 -- approved --> D
+    A2 -- rejected --> X["rejected"]
     D --> E["Enqueue Celery task"]
     E --> F["Worker claims job<br/>queued → running"]
     F --> G["Build per-run inventory<br/>(0600 temp file)"]
@@ -159,7 +164,13 @@ flowchart LR
 
 ```mermaid
 stateDiagram-v2
-    [*] --> queued
+    [*] --> queued: ungated
+    [*] --> pending_approval: gated
+    pending_approval --> queued: approved
+    pending_approval --> rejected: denied
+    pending_approval --> failed: invalidated
+    pending_approval --> cancelled: withdrawn
+    rejected --> [*]
     queued --> running: worker claims
     queued --> cancelled: cancel before start
     queued --> failed: validation/target error in worker
@@ -173,7 +184,7 @@ stateDiagram-v2
     cancelled --> [*]
 ```
 
-- Optional `pending_approval` state is added in M6 for approval-gated playbooks (before `queued`).
+- Follow [D-13](DECISION_LOG.md) for frozen requests and independent approval. Gated submissions are disabled until M6.
 - All transitions are written with the actor/source (API, worker, beat reconciler) for auditability.
 - Only one actor can move `queued` → `running` (atomic conditional update / `select_for_update`).
 

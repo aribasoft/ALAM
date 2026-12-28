@@ -1,8 +1,8 @@
 # FEATURE MATRIX — ALAM
 
-> **Status:** Feature reconciliation (factual status as of 2026-12-27).
+> **Status:** Feature reconciliation (factual status as of 2026-12-28).
 > **Repository reality:** no backend, frontend, Ansible playbook, deployment file, CI workflow, or test exists yet (evidence: `PROJECT_AUDIT.md`). Therefore **no requirement is IMPLEMENTED or PARTIALLY IMPLEMENTED**; each is **DOCUMENTED / NOT IMPLEMENTED** (vision + design documented, no code) or **PLANNED** (future/deferred item). All verification statuses are **NOT VERIFIED** until code and lab runs exist.
-> **Purpose:** reconcile the original product vision (`README.md`; historical archive `idea.md`), the existing design documents, and the seven established ALAM modules without renaming modules or adding features. Module boundaries and communication: `MODULE_ARCHITECTURE.md`. Milestones: `DEVELOPMENT_ROADMAP.md`.
+> **Purpose:** reconcile the original product vision (`README.md`; historical archive `idea.md`), the existing design documents, and the seven established ALAM modules including the server operations priorities. Module boundaries and communication: `MODULE_ARCHITECTURE.md`. Milestones: `DEVELOPMENT_ROADMAP.md`.
 
 ---
 
@@ -27,7 +27,7 @@
 - **Design baseline** is the existing document that specifies the requirement; no new architecture is proposed.
 - **Milestones** use `DEVELOPMENT_ROADMAP.md` (M1–M7, Post-M7).
 - **Release scope:**
-  - **MVP**: complete first-use flow: run `./run.sh`, create initial admin, register an Ubuntu server, inspect CPU/RAM/disk metrics, open an authorized browser terminal, and run an allow-listed playbook. `install_lamp.yml` is a M5 catalog feature, not required to prove the core pipeline.
+  - **MVP**: complete first-use flow: run `sudo ./run.sh`, create initial admin, register an Ubuntu server, inspect CPU/RAM/disk metrics, open an authorized browser terminal, and run an allow-listed playbook. `install_lamp.yml` is a M5 catalog feature, not required to prove the core pipeline.
   - **Release scope**: M5–M7 playbooks/governance/operations (P1/P2, after the core milestone pipeline).
   - **Future**: Post-M7 items explicitly deferred in the roadmap.
 - **Verification** for every row below is **NOT VERIFIED** because no runnable system exists. A verification column is therefore not repeated per row.
@@ -38,7 +38,7 @@
 
 The MVP is now defined as a complete first-use flow:
 
-1. Run `./run.sh` on an Ubuntu 24.04 Master Node.
+1. Run `sudo ./run.sh` on an Ubuntu 24.04 Master Node.
 2. ALAM installs dependencies, generates secrets, creates the initial admin, and prints the dashboard URL.
 3. Register and verify one Linux client through SSH.
 4. View latest CPU, RAM, disk, uptime, OS, network, and service facts.
@@ -49,13 +49,35 @@ The MVP is now defined as a complete first-use flow:
 
 ---
 
+## Server operations priorities
+
+The [product priorities](../README.md#7-server-operations-priorities) rank user needs independently of milestone delivery. The proposed [backlog](DEVELOPMENT_PLAN.md#server-operations-backlog) preserves D-01 and the seven module boundaries. Live Terminal maps to MOD-1-F8, Scheduled Automation to MOD-5-F5 and AI Assistant to MOD-7-F4. Backup Manager extends MOD-5-F4 for client servers. M7 retains responsibility for Master Node recovery.
+
+| Feature | Priority | Owner | Work reference | Status |
+|---|---|---|---|---|
+| Server Bulk Import (CSV) | High | MOD-1 | OPS-01 | PLANNED |
+| Live Terminal | High | MOD-1 | M5-T14–T20 | DOCUMENTED / NOT IMPLEMENTED |
+| Service Manager | High | MOD-5 | OPS-03 | PLANNED |
+| Package Manager | High | MOD-5 | OPS-04 | PLANNED |
+| Scheduled Automation | High | MOD-5 | OPS-05 | PLANNED |
+| Failed Job Retry | High | MOD-2 | OPS-06 | PLANNED |
+| Maintenance Window | High | MOD-5 | OPS-07 | PLANNED |
+| Alert Rules | High | MOD-4 | OPS-08 | PLANNED |
+| Server Log Viewer | High | MOD-4 | OPS-09 | PLANNED |
+| Backup Manager | High | MOD-5 | OPS-10 | PLANNED |
+| Server Comparison | Medium | MOD-7 | OPS-11 | PLANNED |
+| Configuration Drift Detection | Medium | MOD-5 | OPS-12 | PLANNED |
+| File Manager | Medium | MOD-5 | OPS-13 | PLANNED |
+| Software Template Builder | Medium | MOD-3 | OPS-14 | PLANNED |
+| AI Assistant | Future | MOD-7 | OPS-15 | PLANNED |
+
 ## 3. Module summary
 
 | ID | Established module | Vision anchor (`README.md`) | Primary milestones | Code today | Overall status |
 |---|---|---|---|---|---|
 | MOD-1 | Centralized Linux Server Management (Node Manager) | Key Features → 2. Linux Node Management; Architecture → Master/Client Nodes | M2 (prereq.), M3, M4 (delete guard/consumption) | None | DOCUMENTED / NOT IMPLEMENTED · NOT VERIFIED |
 | MOD-2 | Ansible Automation Engine | Key Features → 3. Ansible Playbook Library, 4. One-Click Automation, 5. Execution History | M1 (skeleton), M4 | None | DOCUMENTED / NOT IMPLEMENTED · NOT VERIFIED |
-| MOD-3 | Application Installation Manager | Key Features → 3. Playbook Library (install playbooks); Initial MVP | M4 (first E2E `install_git`), M5 | None | DOCUMENTED / NOT IMPLEMENTED · NOT VERIFIED |
+| MOD-3 | Application Installation Manager | Key Features → 3. Playbook Library (install playbooks); Initial MVP | M4 (first E2E install `install_git`), M5 | None | DOCUMENTED / NOT IMPLEMENTED · NOT VERIFIED |
 | MOD-4 | Server Monitoring | Key Features → 1. Centralized Dashboard, 6. Infrastructure Monitoring; Technology Stack (Prometheus + Grafana) | M3 (on-demand facts/summary), M6 | None | DOCUMENTED / NOT IMPLEMENTED · NOT VERIFIED |
 | MOD-5 | Configuration Management | Key Features → 3. Playbook Library (updates, users, SSH, backup); Development Roadmap → Phase 6 (scheduled automation, automated backups) | M5; scheduled automation M6+ (PLANNED) | None | DOCUMENTED / NOT IMPLEMENTED · NOT VERIFIED |
 | MOD-6 | Security & Audit Management | Security; Development Roadmap → Phase 5, Phase 6 (Wazuh) | M1–M4, M6, M7; Wazuh Post-M7 | None | DOCUMENTED / NOT IMPLEMENTED · NOT VERIFIED |
@@ -80,7 +102,7 @@ The MVP is now defined as a complete first-use flow:
 | MOD-1-F5 | Node groups/tags and target resolution (node IDs ∪ group nodes, disabled excluded, deduplicated) | `README.md` → Key Features 2 ("Organize servers into groups") | `LINUX_SERVER_MANAGEMENT.md` §6; M3-T01/T08 | M3 | DOCUMENTED / NOT IMPLEMENTED | MVP (single-target flow uses it; groups release scope) |
 | MOD-1-F6 | On-demand inventory collection via read-only playbooks `system_info.yml` / `disk_report.yml` → `NodeSnapshot` | `README.md` → Key Features 3 (playbook table), 6 (OS/CPU/RAM/disk/uptime/network/services info) | `LINUX_SERVER_MANAGEMENT.md` §4; M3-T09 | M3 | DOCUMENTED / NOT IMPLEMENTED | MVP (basic inventory; shared with MOD-4) |
 | MOD-1-F7 | Dashboard node totals/status computed from stored node state | `README.md` → Key Features 1 ("Total registered… Online and offline server status") | `LINUX_SERVER_MANAGEMENT.md` §7; M3-T10 | M3 | DOCUMENTED / NOT IMPLEMENTED | MVP (presented by MOD-4) |
-| MOD-1-F8 | Policy-controlled browser terminal: open/resize/input/close SSH/PTY session, host-key verify, timeout, reconnect, and audit | README browser-terminal plan | `SYSTEM_ARCHITECTURE.md`, `LINUX_SERVER_MANAGEMENT.md`, `SECURITY_ARCHITECTURE.md`, M5-T14..T20 | M5 | DOCUMENTED / NOT IMPLEMENTED | MVP-adjacent (M5) |
+| MOD-1-F8 | Policy-controlled browser terminal: open/resize/input/close SSH/PTY session, host-key verify, timeout, reconnect, and audit | README browser-terminal plan | `SYSTEM_ARCHITECTURE.md`, `LINUX_SERVER_MANAGEMENT.md`, `SECURITY_ARCHITECTURE.md`, M5-T14..T20 | M5 | DOCUMENTED / NOT IMPLEMENTED | MVP (M5) |
 | MOD-1-F9 | Latest node resource snapshot: CPU, load, RAM, disk, uptime, OS/kernel, network, process count, services | README live-node-information plan | `LINUX_SERVER_MANAGEMENT.md`, `MONITORING_AND_LOGGING.md`, M3-T09/M6-T01 | M3/M6 | DOCUMENTED / NOT IMPLEMENTED | MVP |
 
 - **Actual source-code state:** none. No models, encryption service, probe backend, serializers/views, frontend pages, or playbook files exist.
@@ -106,7 +128,7 @@ The MVP is now defined as a complete first-use flow:
 | MOD-2-F1 | Centralized predefined playbook library as a server-side registry: catalog sync, hash versioning, admin enable only, path allow-list | `README.md` → Key Features 3. Ansible Playbook Library | `ANSIBLE_AUTOMATION.md` §4; M4-T01/T02 | M4 | DOCUMENTED / NOT IMPLEMENTED | MVP |
 | MOD-2-F2 | Typed playbook parameters and risk levels; disabled/unknown playbooks and invalid params rejected and audited | `README.md` → Key Features 3; Security ("Restricted automation operations") | `ANSIBLE_AUTOMATION.md` §§2–4; M4-T03, M5-T11 | M4/M5 | DOCUMENTED / NOT IMPLEMENTED | MVP |
 | MOD-2-F3 | One-click execution: select server → playbook → review → Execute → backend triggers Ansible Runner → SSH → results in dashboard | `README.md` → Key Features 4. One-Click Automation | `SYSTEM_ARCHITECTURE.md` §7.3; `ANSIBLE_AUTOMATION.md` §5; M4-T04/T05/T06 | M4 | DOCUMENTED / NOT IMPLEMENTED | MVP |
-| MOD-2-F4 | Job lifecycle/state machine (`queued`→`running`→`succeeded`/`failed`/`cancelled`; `pending_approval` added M6), atomic claim, stale-job reconciler, timeout | `README.md` → Security ("Execution timeout and cancellation") | `ANSIBLE_AUTOMATION.md` §5.1; `SYSTEM_ARCHITECTURE.md` §10; M4-T06/T08, M6-T04 | M4 (approval hook M6) | DOCUMENTED / NOT IMPLEMENTED | MVP (approval hook release scope) |
+| MOD-2-F4 | Job lifecycle/state machine (`queued`→`running`→`succeeded`/`failed`/`cancelled`; `pending_approval` and `rejected` added M6), atomic claim, stale-job reconciler, timeout | `README.md` → Security ("Execution timeout and cancellation") | `ANSIBLE_AUTOMATION.md` §5.1; `SYSTEM_ARCHITECTURE.md` §10; M4-T06/T08, M6-T04 | M4 (approval hook M6) | DOCUMENTED / NOT IMPLEMENTED | MVP (approval hook release scope) |
 | MOD-2-F5 | Cancellation: cancel queued/running job; terminate runner process group | `README.md` → Security ("Execution timeout and cancellation") | `ANSIBLE_AUTOMATION.md` §5.2; M4-T07 | M4 | DOCUMENTED / NOT IMPLEMENTED | MVP |
 | MOD-2-F6 | Execution history and reports: job ID, playbook, target(s), status, start/completion time, stdout/stderr, per-host results; logs capped, redacted, text-only viewer | `README.md` → Key Features 5. Execution History | `ANSIBLE_AUTOMATION.md` §6; `MONITORING_AND_LOGGING.md` §3; M4-T06/T09/T12 | M4 | DOCUMENTED / NOT IMPLEMENTED | MVP |
 | MOD-2-F7 | Frontend Playbook Library, job launch dialog (target picker + parameter form), Jobs history, Job detail with polling/log viewer | `README.md` → Key Features 3–5 | `SYSTEM_ARCHITECTURE.md` §6; `ANSIBLE_AUTOMATION.md`; M4-T12/T13 | M4 | DOCUMENTED / NOT IMPLEMENTED | MVP |
@@ -134,19 +156,19 @@ The MVP is now defined as a complete first-use flow:
 
 | ID | Requirement | Vision source | Design baseline | Milestone | Status | Release |
 |---|---|---|---|---|---|---|
-| MOD-3-F1 | `install_lamp.yml` — install Apache, MariaDB, PHP (params incl. secret DB root password) | `README.md` → Key Features 3 (playbook table); Initial MVP (First Milestone) | `ANSIBLE_AUTOMATION.md` §3; M5-T04 | M5 | DOCUMENTED / NOT IMPLEMENTED | **MVP first milestone** (see gap §6) |
+| MOD-3-F1 | `install_lamp.yml` — install Apache, MariaDB, PHP (params incl. secret DB root password) | `README.md` → Key Features 3 (playbook table); M5 catalog | `ANSIBLE_AUTOMATION.md` §3; M5-T04 | M5 | DOCUMENTED / NOT IMPLEMENTED | M5 catalog (optional demo) |
 | MOD-3-F2 | `install_nginx.yml` — install and configure Nginx | `README.md` → Key Features 3 | `ANSIBLE_AUTOMATION.md` §3; M5-T03 | M5 | DOCUMENTED / NOT IMPLEMENTED | Release scope |
 | MOD-3-F3 | `install_docker.yml` — install Docker Engine | `README.md` → Key Features 3 | `ANSIBLE_AUTOMATION.md` §3; M5-T05 | M5 | DOCUMENTED / NOT IMPLEMENTED | Release scope |
-| MOD-3-F4 | `install_git.yml` — install Git (first end-to-end lab playbook) | `README.md` → Key Features 3 | `ANSIBLE_AUTOMATION.md` §3; M4-T11, M5-T02 | M4 (E2E validation), M5 (finalize) | DOCUMENTED / NOT IMPLEMENTED | MVP pipeline validation |
+| MOD-3-F4 | `install_git.yml` — install Git (first end-to-end installation playbook) | `README.md` → Key Features 3 | `ANSIBLE_AUTOMATION.md` §3; M4-T11, M5-T02 | M4 (E2E validation), M5 (finalize) | DOCUMENTED / NOT IMPLEMENTED | MVP pipeline validation |
 | MOD-3-F5 | Shared installation rules: typed params, risk metadata, idempotency, Debian/RHEL family handling, no `curl \| bash`, lint/syntax CI, per-playbook docs | `README.md` → Key Features 3; Technology Stack | `ANSIBLE_AUTOMATION.md` §§2, 3.2; M5-T10/T12/T13 | M5 | DOCUMENTED / NOT IMPLEMENTED | Release scope |
 
 - **Actual source-code state:** none. No `ansible/playbooks/`, roles, parameter schemas, or lab verification records exist.
 - **Missing implementation:** all four install playbooks; shared roles; risk/OS metadata registration; CI lint/syntax gates; Ubuntu 24.04 + Rocky/AlmaLinux 9 lab verification and idempotency evidence.
 - **Dependencies:** MOD-2 execution pipeline (M4) and catalog schema; MOD-1 target nodes; MOD-6 RBAC (and approval for High-risk `install_lamp` once M6 lands).
-- **MVP/future boundary:** `install_lamp.yml` is the stated first-milestone outcome; Nginx, Docker, and Git are in the catalog/release scope. Apache/MariaDB/PHP are inside LAMP; "databases/packages" in `PROJECT_OVERVIEW.md` refer to LAMP components and `install_git` — no generic package-manager playbook is defined, and none is invented here. Additional installers would be new registered playbooks, not a new module.
+- **MVP/future boundary:** `install_lamp.yml` is an optional demonstration; Nginx, Docker, and Git are in the catalog/release scope. Apache/MariaDB/PHP are inside LAMP; "databases/packages" in `PROJECT_OVERVIEW.md` refer to LAMP components and `install_git` — no generic package-manager playbook is defined, and none is invented here. Additional installers would be new registered playbooks, not a new module.
 - **Acceptance criteria** (from `DEVELOPMENT_ROADMAP.md` M5 and `ANSIBLE_AUTOMATION.md` §10):
   - [ ] All playbooks exist, pass `ansible-lint`, `yamllint`, and `ansible-playbook --syntax-check`.
-  - [ ] `install_lamp`, `install_nginx`, `install_docker`, `install_git` verified through the ALAM job pipeline on Ubuntu 24.04; Nginx/Docker/Git also on Rocky/AlmaLinux 9 (or explicit unsupported-distro failure).
+  - [ ] `install_lamp` verified in the isolated M5 lab and through ALAM with M6 approval. `install_nginx`, `install_docker`, `install_git` verified through the ALAM job pipeline on Ubuntu 24.04; Nginx/Docker/Git also on Rocky/AlmaLinux 9 (or explicit unsupported-distro failure).
   - [ ] Second run reports `changed=0` for each verified playbook.
   - [ ] Secret parameters (`mariadb_root_password`) marked `no_log` and absent from logs/API.
   - [ ] Risk levels and parameter schemas registered in the catalog.
@@ -182,7 +204,7 @@ The MVP is now defined as a complete first-use flow:
 
 ### MOD-5 — Configuration Management
 
-**Purpose:** maintain client server configuration through predefined, idempotent playbooks (system/security updates, users, SSH hardening, configuration backup), with scheduled automation deferred as a future capability. Drift detection/compliance scoring is not in the product vision and is not added here.
+**Purpose:** maintain client server configuration through predefined, idempotent playbooks (system/security updates, users, SSH hardening, configuration backup), with scheduled automation deferred as a future capability. Configuration Drift Detection is planned under OPS-12.
 
 | ID | Requirement | Vision source | Design baseline | Milestone | Status | Release |
 |---|---|---|---|---|---|---|
@@ -196,7 +218,7 @@ The MVP is now defined as a complete first-use flow:
 - **Actual source-code state:** none. No configuration playbooks, `Schedule` model, beat schedule, or API/UI exist.
 - **Missing implementation:** six configuration playbooks + params/risk metadata; fail-safe SSH playbook verification; CI lint; lab idempotency matrix; `Schedule` model/API/UI/beat integration (PLANNED).
 - **Dependencies:** MOD-2 execution pipeline (all configuration changes go through it); MOD-1 nodes/targets; MOD-6 RBAC, approval workflow, audit (`configure_ssh`, `create_user`, `disable_user` are High/Critical and approval-gated once M6 lands).
-- **MVP/future boundary:** M5 configuration playbooks are post-core release scope; scheduled automation and scheduled backups are future (PLANNED). "Maintain configurations" in the vision is delivered through these one-click playbooks; no drift-detection feature is defined or introduced.
+- **MVP/future boundary:** M5 configuration playbooks are post-core release scope; scheduled automation and scheduled backups are future (PLANNED). "Maintain configurations" in the vision is delivered through these one-click playbooks; OPS-12 extends this scope with baseline comparisons.
 - **Acceptance criteria** (from `DEVELOPMENT_ROADMAP.md` M5 and `ANSIBLE_AUTOMATION.md` §10):
   - [ ] All configuration playbooks pass lint/syntax checks and are registered via catalog sync.
   - [ ] Verified on Ubuntu 24.04 and Rocky/AlmaLinux 9 (or explicit unsupported-distro failure); idempotent (`changed=0`) on second run.
@@ -228,7 +250,7 @@ The MVP is now defined as a complete first-use flow:
 - **Missing implementation:** custom user/roles/permission classes; token endpoints + throttling; MFA; audit model/service/API; encrypted credential integration; approval model/API/UI; security headers; CI gates; hardening verification; approval self-check rules; Wazuh integration (future).
 - **Dependencies:** all modules depend on MOD-6; approval workflow depends on MOD-2 job state machine (M4); audit read API depends on M2; MFA enforcement depends on M2-T08; Wazuh depends on post-M7 decision.
 - **MVP/future boundary:** auth/RBAC/audit/encrypted credentials/restricted ops/timeout-cancel are MVP core (M1–M4). Approval workflow, Admin MFA enforcement, CSP/HSTS, and full security dashboards are M6 release scope. Wazuh is Post-M7 (PLANNED).
-- **Reconciliation note:** `install_lamp.yml` (High risk) and `create_user`/`disable_user` (High), `configure_ssh` (Critical) fall under approval gating only when M6-T04 lands; before M6 the MVP demo relies on RBAC, allow-listing, and audit. This is an intentional milestone sequence, not a duplicate approval feature.
+- **Reconciliation note:** `install_lamp.yml` (High risk) and `create_user`/`disable_user` (High), `configure_ssh` (Critical) fall under approval gating only when M6-T04 lands; before M6 demos use ungated playbooks only per D-13. This is an intentional milestone sequence, not a duplicate approval feature.
 - **Acceptance criteria** (from `DEVELOPMENT_ROADMAP.md` M2/M4/M6/M7):
   - [ ] Token lifecycle, rotation, reuse rejection, logout blacklist, rate limit pass automated tests.
   - [ ] Role matrix enforced on every endpoint (Viewer 403 on mutations; Operator blocked from user/playbook management); deactivation revokes access; last-admin guard.
@@ -275,19 +297,19 @@ Overlaps exist only as **shared consumption**; features are not duplicated acros
 | MOD-2 Ansible Automation Engine | `Playbook` metadata/catalog sync, parameter schemas; `ExecutionJob`, `JobTarget`, `JobLog`; runner backend; job API/UI | Node/credential services (MOD-1); RBAC/audit/approval policy (MOD-6); playbook files (MOD-1/3/5) | Own software catalog content or bypass MOD-6 gates |
 | MOD-3 Application Installation Manager | `install_lamp`, `install_nginx`, `install_docker`, `install_git` playbook content + params | MOD-2 pipeline; MOD-1 targets; MOD-6 approval for High-risk installs | Implement its own executor or expose shell/raw playbook paths |
 | MOD-4 Server Monitoring | Dashboard aggregation/read API, health schedules (M6), `/metrics` + optional Prometheus/Grafana config, Notification records (M6) | Node snapshots/status (MOD-1), job records (MOD-2), audit events (MOD-6) | SSH directly for ad-hoc commands or become source of truth for node/job state |
-| MOD-5 Configuration Management | `update_system`, `security_update`, `create_user`, `disable_user`, `configure_ssh`, `server_backup` content + params; planned `Schedule` model (M6+) | MOD-2 pipeline; MOD-1 targets; MOD-6 approval/audit | Run outside the job pipeline or add drift-detection features not in vision |
+| MOD-5 Configuration Management | `update_system`, `security_update`, `create_user`, `disable_user`, `configure_ssh`, `server_backup` content + params; planned `Schedule` model (M6+) | MOD-2 pipeline; MOD-1 targets; MOD-6 approval/audit | Run outside the job pipeline or automatically remediate drift |
 | MOD-6 Security & Audit Management | User/Role/MFA, token/auth APIs, permission matrix, `AuditEvent`, `JobApproval` policy, security headers, CI/hardening, `SECURITY.md` | Job/node/playbook events emitted by all modules | Execute playbooks or hold SSH credential plaintext beyond encrypted storage |
 | MOD-7 Multi-Server Administration | Cross-cutting: target selection/group resolution (with MOD-1), N-target job model (with MOD-2), fleet lab/scale validation, future AI target selection | MOD-1, MOD-2, MOD-6 | Add a parallel job runner, separate target store, or autonomous action path |
 
 ---
 
-## 6. Reconciliation notes and gaps (no new features)
+## 6. Reconciliation notes and gaps
 
-1. **LAMP MVP vs milestone placement.** `README.md` "First Milestone" requires registering a server, selecting LAMP Stack, and installing Apache/MariaDB/PHP. The roadmap places `install_lamp.yml` at **M5 (M5-T04)** while M4 verifies `install_git.yml`. The MVP therefore completes at M5-T04 unless the maintainer chooses to pull LAMP forward; this matrix records the existing plan without changing milestone order.
-2. **Approval gate timing.** `install_lamp.yml`, `create_user.yml`, `disable_user.yml` (High) and `configure_ssh.yml` (Critical) require approval per `ANSIBLE_AUTOMATION.md` §3, implemented at M6. Before M6, the flow is guarded by RBAC, allow-listing, parameter validation, and audit only.
-3. **Scheduled automation status.** `ANSIBLE_AUTOMATION.md` §8 defines a planned `Schedule` model "(M6+)"; the roadmap Post-Milestone table lists "Scheduled automation UI … M6+"; README Post-M7 lists it as future. Status is **PLANNED** with timing open; no model/migration/API exists.
+1. **MVP scope.** D-01 requires the M5 terminal and M7 installer. The first-use test can use a read-only playbook or install_git.yml. LAMP remains in the M5 catalog.
+2. **Approval gate timing.** `install_lamp.yml`, `create_user.yml`, `disable_user.yml` (High) and `configure_ssh.yml` (Critical) require approval per `ANSIBLE_AUTOMATION.md` §3, implemented at M6. D-13 disables gated submissions before M6.
+3. **Scheduled automation.** The M6+ model outline in ANSIBLE_AUTOMATION.md §8 informs OPS-05. The proposed delivery window is after M7.
 4. **Multi-server scope.** Original Phase 6 listed "Multi-server automation"; the current design baseline already supports 1..N `JobTarget` rows (M4, ADR-006). Fleet-scale and AI-driven multi-server selection remain Post-M7. The MVP flow uses one target; group-targeted multi-target jobs belong to MOD-7 via MOD-2.
-5. **Monitoring data model.** CPU/RAM/disk/uptime dashboard values come from stored snapshots (`NodeSnapshot`) collected by read-only playbooks. Historical trends and alerting are delegated to the optional Prometheus/Grafana stack (M6); no custom time-series schema is defined, and none is invented here.
+5. **Monitoring data model.** CPU/RAM/disk/uptime dashboard values come from stored snapshots (`NodeSnapshot`) collected by read-only playbooks. Prometheus/Grafana can provide historical trends and alerts in M6. OPS-08 adds configurable dashboard rules; no custom time-series schema is defined, and none is invented here.
 6. **M5 naming.** The milestone name "Software Installation Automation" covers playbooks owned by two modules: MOD-3 (`install_*`) and MOD-5 (updates/users/SSH/backup); `system_info`/`disk_report` belong to MOD-1 inventory and are finalized in M5. The milestone is unchanged; `DEVELOPMENT_ROADMAP.md` now shows the module mapping.
 7. **Historical archive.** `docs/idea.md` line references and Phase names are historical; this matrix uses current `README.md` section names and the canonical docs set.
 8. **Repository-only blockers:** license resolved (Apache-2.0 with individual/corporate CLA); no `SECURITY.md` channel yet (tracked by M1-T02/M7-T09); no source code or tests.

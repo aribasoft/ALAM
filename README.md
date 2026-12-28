@@ -10,11 +10,13 @@
 
 ---
 
-> **Current status: Documentation & planning only.** This repository currently contains documentation and AI skills — **no backend, frontend, Ansible playbooks, deployment files, or tests exist yet**. Everything described below is the product vision/design baseline and is **DOCUMENTED / NOT IMPLEMENTED** (or **PLANNED** for future items) unless a document explicitly says **IMPLEMENTED**; runtime behavior is **NOT VERIFIED** until tested (see the [status legend](docs/README.md#status-legend) and the evidence-based [audit](docs/PROJECT_AUDIT.md)).
->
-> **Building starts at Milestone 1** — see the [roadmap](docs/DEVELOPMENT_ROADMAP.md) and [task plan](docs/DEVELOPMENT_PLAN.md).
+> **M1 in progress.** [Start the local development stack](docs/DEVELOPMENT_SETUP.md) to check the Django API, PostgreSQL and Redis from the React status page. See the [task tracker](dev-task.md) for verification and outstanding work. Login, server operations, automation and production deployment are planned.
 
 ---
+
+## Design preview
+
+Open the offline [Dashboard and Server Details preview](docs/ALAM.html) in a browser. See the [prototype scope and acceptance checks](docs/PROTOTYPE.md) for the planned single-client lab build. The preview uses simulated data.
 
 ## Overview
 
@@ -35,6 +37,9 @@ Build a centralized infrastructure management platform where system administrato
 ## Key Features (Planned)
 
 ### 1. Centralized Dashboard
+
+See the [dashboard design and data contract](docs/DASHBOARD.md) and [interactive preview](docs/ALAM.html).
+
 - Total registered Linux servers.
 - Online and offline server status.
 - CPU, RAM, and disk utilization.
@@ -105,6 +110,28 @@ Planned monitoring capabilities:
 - Network information.
 - Operating system information.
 - Running services.
+
+### 7. Server operations priorities
+
+These features are planned. Live Terminal is part of M5. The [feature matrix](docs/FEATURE_MATRIX.md#server-operations-priorities) maps each item to its module and [acceptance checks](docs/DEVELOPMENT_PLAN.md#server-operations-backlog).
+
+| Feature | Purpose | Priority |
+|---|---|---|
+| Server Bulk Import (CSV) | Preview and register multiple Linux nodes. | High |
+| Live Terminal | Open an audited browser SSH session. | High |
+| Service Manager | Check, start and stop services such as Nginx, Apache and MySQL. | High |
+| Package Manager | List installed versions and manage updates. | High |
+| Scheduled Automation | Run recurring playbooks on selected targets. | High |
+| Failed Job Retry | Retry selected failed targets from a previous job. | High |
+| Maintenance Window | Limit production changes to permitted times. | High |
+| Alert Rules | Notify operators when CPU, RAM or disk limits are exceeded. | High |
+| Server Log Viewer | Inspect client logs from the dashboard. | High |
+| Backup Manager | Schedule client backups and track restores. | High |
+| Server Comparison | Compare two servers side by side. | Medium |
+| Configuration Drift Detection | Detect changes from an approved baseline. | Medium |
+| File Manager | Browse and manage files in approved directories. | Medium |
+| Software Template Builder | Save reusable software installation configurations. | Medium |
+| AI Assistant | Explain failures and suggest automation for review. | Future |
 
 ---
 
@@ -216,6 +243,8 @@ Complete, status-labeled documentation lives in [`docs/`](docs/README.md).
 | [`docs/DEVELOPMENT_SETUP.md`](docs/DEVELOPMENT_SETUP.md) | Local dev environment (planned commands) |
 | [`docs/INSTALLATION_GUIDE.md`](docs/INSTALLATION_GUIDE.md) | Target deployment on Ubuntu 24.04 (planned) |
 | [`docs/API_DOCUMENTATION.md`](docs/API_DOCUMENTATION.md) | Proposed `/api/v1/` contract |
+| [OpenAPI draft](docs/OPENAPI.yaml) · [Postman collection](docs/POSTMAN_COLLECTION.json) | Planned REST operations with example requests |
+| [Endpoint index](docs/API_ENDPOINT_MATRIX.md) · [Permission matrix](docs/API_PERMISSION_MATRIX.md) | Delivery stages, payloads and default grants |
 | [`docs/DATABASE_DESIGN.md`](docs/DATABASE_DESIGN.md) | Proposed data model |
 | [`docs/ANSIBLE_AUTOMATION.md`](docs/ANSIBLE_AUTOMATION.md) | Playbook catalog, runner, job lifecycle |
 | [`docs/LINUX_SERVER_MANAGEMENT.md`](docs/LINUX_SERVER_MANAGEMENT.md) | Node registration, SSH, inventory, metrics |
@@ -254,7 +283,7 @@ ALAM/
     └── skills/           # 13 ALAM skills (SKILL.md per skill)
 ```
 
-**Planned structure once implementation starts** (M1 onward; direct from the design):
+**Target layout** (includes later milestones)
 
 ```text
 ALAM/
@@ -287,7 +316,7 @@ ALAM/
 ├── docs/                 # existing documentation
 ├── scripts/
 ├── tests/
-├── .env.example          # planned (M1-T11)
+├── .env.example          # local development template
 ├── README.md
 └── .opencode/skills/
 ```
@@ -316,7 +345,7 @@ Client Nodes:
 - Dedicated automation account.
 - Appropriate sudo privileges.
 
-> The steps below show the intended baseline workflow and are **not yet verified** as full application commands. The application does not exist yet. See [`docs/INSTALLATION_GUIDE.md`](docs/INSTALLATION_GUIDE.md) and [`docs/DEVELOPMENT_SETUP.md`](docs/DEVELOPMENT_SETUP.md) for planned setup.
+> For the current M1 application use the [development setup](docs/DEVELOPMENT_SETUP.md). The steps below describe the planned deployment and manual lab workflow.
 
 ### 1. Clone Repository
 
@@ -420,12 +449,12 @@ Production operations must require appropriate authorization. Repeatable automat
 
 ## Development Roadmap (M1–M7)
 
-Full details, acceptance criteria, and complexity: [`docs/DEVELOPMENT_ROADMAP.md`](docs/DEVELOPMENT_ROADMAP.md). Task breakdown: [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md).
+Full details, acceptance criteria, and complexity: [`docs/DEVELOPMENT_ROADMAP.md`](docs/DEVELOPMENT_ROADMAP.md). Task breakdown: [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md). All M1–M7 milestones are on the P0 critical path for the first `v0.1.0` release; the D-01 MVP flow is complete when M7 delivers `run.sh` and the M5 terminal.
 
 ### M1 — Project Foundation
-- [ ] Repository scaffold: `backend/`, `frontend/`, `ansible/`, `deployment/`, `scripts/`, `tests/`
-- [ ] Django project with split settings, health endpoints, error envelope
-- [ ] React/TS/Tailwind shell with API client
+- [x] Repository scaffold: `backend/`, `frontend/`, `ansible/`, `deployment/`, `scripts/`, `tests/`
+- [x] Django project with split settings, health endpoints, error envelope
+- [x] React/TS/Tailwind shell with API client
 - [ ] `.env.example`, `.gitignore`, CI pipeline with required checks
 
 ### M2 — Authentication & Administration
@@ -447,7 +476,7 @@ Full details, acceptance criteria, and complexity: [`docs/DEVELOPMENT_ROADMAP.md
 - [ ] Timeout, cancellation, stale-job reconciler, redacted logs
 - [ ] Frontend Playbook Library, job launch, job history and log viewer
 
-### M5 — Software Installation Automation
+### M5 — Playbooks & Browser Terminal
 - [ ] All 12 catalog playbooks (LAMP, Nginx, Docker, updates, users, SSH, Git, backup, disk/system info)
 - [ ] Parameter schemas, risk levels, lint/syntax CI gates
 - [ ] Lab verification and idempotency evidence
@@ -481,7 +510,7 @@ Full details, acceptance criteria, and complexity: [`docs/DEVELOPMENT_ROADMAP.md
 ### Post-M7 — Future
 - [ ] AI-powered automation assistant (proposal-only, approval-gated)
 - [ ] Wazuh security integration
-- [ ] Scheduled automation UI
+- [ ] [Server operations backlog](docs/DEVELOPMENT_PLAN.md#server-operations-backlog), including scheduled automation
 
 ---
 
@@ -514,7 +543,7 @@ The MVP is a complete first-use flow:
 
 1. Run `sudo ./run.sh` on an Ubuntu 24.04 Master Node.
 2. ALAM installs dependencies, creates secrets, creates the first admin, starts services, and prints the dashboard URL.
-3. Register and verify a Linux client over SSH.
+3. Register a Linux client, verify its host key independently and configure separate automation and terminal identities.
 4. View CPU, RAM, disk, uptime, OS, network, process, and service facts on the node page.
 5. Open an authorized, MFA-protected browser terminal to the client.
 6. Run an allow-listed playbook and view status, logs, and per-host results.
@@ -525,12 +554,7 @@ The MVP is a complete first-use flow:
 
 ## Project Status
 
-**Status:** Documentation & planning (2026-12-27). No application code exists yet.
-
-**Repository state:**
-- ✅ Present: `README.md`, `LICENSE`, `CLA.md`, `docs/` (audit, design, roadmap, process, checklists), `.opencode/skills/` (13 ALAM skills)
-- ⬜ Planned: `backend/`, `frontend/`, `ansible/`, `deployment/`, `scripts/`, `tests/`, `.env.example`, CI workflows
-- ⬜ Next step: Milestone 1 — `DEVELOPMENT_PLAN.md` tasks `M1-T01` onward
+**M1 in progress.** Local foundation checks are covered in the [development setup](docs/DEVELOPMENT_SETUP.md). Hosted CI, branch protection and review remain pending.
 
 The project is planned as a modular, extensible platform. Features will be implemented and tested incrementally, with documentation status labels updated only when code and verification exist.
 

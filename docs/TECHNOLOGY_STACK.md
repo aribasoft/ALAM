@@ -1,7 +1,7 @@
 # TECHNOLOGY STACK — ALAM
 
-> **Status:** Planned. This document formalizes the stack table from `README.md:166-185`.
-> **Verification:** No dependency manifest (`requirements.txt`, `pyproject.toml`, `package.json`), lockfile, or config file exists in the repository at commit `85e6c1b`. Every row below with "Target" is a proposal to be pinned in Milestone 1.
+> **M1 partially implemented.** Exact versions are recorded in the [Python manifest](../backend/pyproject.toml) and [frontend manifest](../frontend/package.json).
+> Use uv.lock and package-lock.json for reproducible installs. Later milestone dependencies remain proposals.
 
 ---
 
@@ -11,23 +11,26 @@
 |---|---|---|---|---|
 | Master OS | Ubuntu Server | 24.04 LTS | README only | Infrastructure |
 | Backend language | Python | 3.12+ | README only | M1 (`pyproject.toml`) |
-| Backend framework | Django | 5.x LTS line | README only | M1 |
-| REST API | Django REST Framework | latest compatible with chosen Django | README only | M1 |
-| API schema | `drf-spectacular` (OpenAPI 3) | to pin | Not mentioned in README; proposed | M1 |
-| Auth | DRF + SimpleJWT (proposed) | to pin | Not mentioned in README; proposed | M2 |
-| Database | PostgreSQL | 16.x (Ubuntu 24.04 default set) | README only | M1 |
-| DB driver | `psycopg` (v3) | to pin | Proposed | M1 |
-| Background jobs | Celery | to pin | README only | M1 |
-| Broker / cache | Redis | 7.x | README only | M1 |
+| Backend framework | Django | 5.2.20 | Implemented locally | M1 |
+| REST API | Django REST Framework | 3.18.3 | Implemented locally | M1 |
+| API schema | `drf-spectacular` (OpenAPI 3) | 0.30.0 | Implemented locally | M1 |
+| Auth | SimpleJWT | 5.5.1 | Bearer validation only | M1–M2 |
+| Database | PostgreSQL | 16 | Implemented locally | M1 |
+| DB driver | `psycopg` (v3) | 3.3.11 | Implemented locally | M1 |
+| Background jobs | Celery | 5.7.0 | Implemented locally | M1 |
+| Broker / cache | Redis | 7 | Implemented locally | M1 |
+| WebSocket / ASGI | Django Channels + Daphne | pin together with Django | Proposed for browser terminal (D-07/D-10) | M5 |
+| Terminal SSH | `asyncssh` | to pin | Proposed for browser terminal (D-07/D-10) | M5 |
 | Automation | `ansible-core` + `ansible-runner` | pin together | README only ("Ansible Core", "Ansible Runner") | M3/M4 |
-| Frontend framework | React | 18.x or 19.x | README only | M1 |
-| Frontend language | TypeScript | 5.x | README only | M1 |
-| Build tool | Vite (proposed) | to pin | Not mentioned in README | M1 |
-| UI styling | Tailwind CSS | 3.x or 4.x | README only | M1 |
-| Data fetching | TanStack Query (proposed) | to pin | Not mentioned in README | M1 |
-| Routing | React Router (proposed) | to pin | Not mentioned in README | M1 |
+| Frontend framework | React | 19.3.1 | Implemented locally | M1 |
+| Frontend language | TypeScript | 5.9.3 | Implemented locally | M1 |
+| Build tool | Vite | 8.4.6 | Implemented locally | M1 |
+| UI styling | Tailwind CSS | 4.3.5 | Implemented locally | M1 |
+| Data fetching | TanStack Query | 5.109.0 | Implemented locally | M1 |
+| Routing | React Router | 7.18.8 | Implemented locally | M1 |
 | Reverse proxy | Nginx | Ubuntu 24.04 package | README only | M1/M7 |
-| WSGI server | gunicorn (proposed) | to pin | Not mentioned in README | M1/M7 |
+| WSGI server | gunicorn for `alam-api` | 27.0.1 | Pinned for deployment | M1 |
+| ASGI server | Daphne for `alam-terminal` | to pin | Proposed for browser terminal | M5 |
 | Metrics | Prometheus + Grafana | current stable | README only | M6 |
 | Monitoring integration | `django-prometheus` (proposed) | to pin | Not mentioned in README | M6 |
 | Security monitoring | Wazuh (optional) | current stable | README only (`README.md:405`) | Post-M7 |
@@ -43,7 +46,8 @@
 
 - **Django + DRF** — documented in README; provides ORM, migrations, auth primitives, admin, and a mature API framework. Strong fit for a CRUD-heavy control plane with RBAC.
 - **PostgreSQL** — relational integrity for nodes/jobs/audit; JSONB for playbook parameter schemas and captured result data; well-understood backup/restore.
-- **Celery + Redis** — execution must be asynchronous; Celery tasks give retries, timeouts, and a natural worker boundary around Ansible Runner. Redis is simple to operate on the Master Node.
+- **Celery + Redis** — execution must be asynchronous; Celery tasks give retries, timeouts, and a natural worker boundary around Ansible Runner. Redis is simple to operate on the Master Node and also serves the Channels layer for terminal session coordination.
+- **Channels + Daphne + asyncssh** — the browser terminal needs an interactive bidirectional transport and a PTY-capable SSH client. Running these in a dedicated unprivileged `alam-terminal` ASGI service keeps long-lived WebSockets out of the gunicorn API workers (D-07/D-10).
 - **ansible-core + ansible-runner** — Ansible is mandated by project direction. Using `ansible-runner` as a library (with an isolated process per job) is safer than shelling out to `ansible-playbook` with string concatenation.
 
 ### Frontend
@@ -56,7 +60,7 @@
 ### Operations
 
 - **Nginx** — TLS termination + SPA static hosting + reverse proxy; documented in README.
-- **systemd** — target service manager for Master Node services (gunicorn, celery worker, celery beat). Docker Compose is a supported alternative under `deployment/docker/` (planned).
+- **systemd** — target service manager for Master Node services (`alam-api` gunicorn, `alam-terminal` Daphne, celery worker, celery beat). Docker Compose is a supported alternative under `deployment/docker/` (planned).
 - **Prometheus + Grafana** — documented as future; use for Master Node metrics and job counters after core features work.
 
 ---

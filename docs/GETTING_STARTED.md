@@ -2,7 +2,7 @@
 
 > **Welcome.** This guide is for a developer, operator, or AI assistant joining the ALAM project. It tells you what ALAM is, what state the repository is actually in, what to read first, and how to make your first contribution safely.
 >
-> **Repository reality check (2026-12-27):** the repository contains documentation only — no backend, frontend, playbooks, configs, tests, or CI yet. Everything described as a feature is **planned** unless a doc says *Implemented*. See `PROJECT_AUDIT.md`.
+> **M1 in progress.** Use [local development setup](DEVELOPMENT_SETUP.md) for the running app. The [offline preview](ALAM.html) uses sample data.
 
 ---
 
@@ -29,9 +29,12 @@
 | Item | Status |
 |---|---|
 | `README.md` (original vision, updated with status) | Present |
+| [Offline preview](ALAM.html) and [lab scope](PROTOTYPE.md) | Interactive sample data only |
 | Documentation set in `docs/` (this folder) | Present (2026-12-27) |
 | OpenCode project skills in `.opencode/skills/` (13) | Present (2026-12-27) |
-| Backend (Django/DRF), frontend (React), Ansible playbooks, deployment files, CI, tests | **Not yet created** — see `DEVELOPMENT_ROADMAP.md` (M1 starts the build) |
+| Django/DRF, React, tests, local services | Implemented for M1 platform checks |
+| Ansible and deployment | Layout and Nginx template available. Playbooks and production installer planned. |
+| GitHub Actions | Workflow added. Hosted checks pending. |
 
 ## 4. Your first 40 minutes: reading path
 

@@ -12,6 +12,7 @@
   - MINOR: backward-compatible features (new endpoint, new playbook, new milestone).
   - PATCH: backward-compatible fixes/security patches.
 - Pre-releases: `v0.1.0-rc.1` (release candidates tested on a fresh VM before final tag).
+- `v0.1.0` is the first release after all M1–M7 milestones, when the D-01 first-use flow is complete through the automated installer.
 - Before `v1.0.0`, minor versions may contain breaking changes but **must** document them in `CHANGELOG.md` under `### Changed` / `### Removed` with migration notes.
 - Every release keeps `CHANGELOG.md` updated (Keep a Changelog format; `CHANGELOG.md` in this repo).
 
@@ -36,13 +37,13 @@
 
 ## 4. Deployment procedure (planned — Ubuntu 24.04 LTS Master)
 
-> Artifacts to be created in M1/M7: `deployment/nginx/alam.conf`, `deployment/systemd/alam-api.service`, `alam-worker.service`, `alam-beat.service`. Until then this describes the intended approach only.
+> Artifacts to be created in M1/M5/M7: `deployment/nginx/alam.conf` (including the terminal WebSocket route), `deployment/systemd/alam-api.service`, `alam-terminal.service`, `alam-worker.service`, `alam-beat.service`, and the installer-generated `run.sh`/release scripts. Until then this describes the intended approach only.
 
 ### 4.1 First-time server preparation (once)
 1. Provision Ubuntu Server 24.04 LTS; harden per `LINUX_SERVER_MANAGEMENT.md` baseline (SSH keys, non-root sudo user, firewall, updates).
 2. Install system packages: Nginx, PostgreSQL 16, Redis 7, Python 3.12+, Node LTS (build agent or build on CI and ship `dist/`), `git`.
 3. Create service user `alam` (no login shell), directories `/opt/alam/backend`, `/opt/alam/ansible`, `/etc/alam`, `/var/log/alam` with correct ownership; backed-up persistent dirs (DB, playbooks).
-4. Provision PostgreSQL database + least-privilege role; Redis bound to loopback; create `/etc/alam/alam.env` (`chmod 600`, owned by service user) from `.env.example` with generated secrets (`ALAM_MASTER_KEY` generated and stored in the backup secret store too — **losing it makes stored SSH credentials undecryptable**).
+4. Provision PostgreSQL database + least-privilege role; Redis bound to loopback; create `/etc/alam` (`0750`, `root:alam`) and `/etc/alam/alam.env` (`0640`, `root:alam`) from `.env.example` with generated `POSTGRES_*` and other secrets (`ALAM_MASTER_KEY` generated and stored in the backup secret store too — **losing it makes stored SSH credentials undecryptable**). The one-time initial admin password is never written to this file. The supported path for a new deployment is `sudo ./run.sh`, which provisions all of this idempotently; the manual steps are the reference for what it performs.
 5. Install Nginx site config with TLS certificate; install systemd units; `systemctl daemon-reload`.
 
 ### 4.2 Deploying a release tag
@@ -58,7 +59,7 @@ sudo -u alam /opt/alam/backend/.venv/bin/python manage.py sync_playbooks
 # frontend (build artifact from CI or build on host)
 # sudo -u alam npm --prefix /opt/alam/frontend ci && sudo -u alam npm --prefix /opt/alam/frontend run build
 # restart services
-sudo systemctl restart alam-api alam-worker alam-beat
+sudo systemctl restart alam-api alam-terminal alam-worker alam-beat
 ```
 > These commands are **not yet verified**; `DEVELOPMENT_ROADMAP.md` M7-T03 requires validating and correcting them on a fresh VM before marking Implemented.
 
@@ -73,6 +74,7 @@ sudo systemctl restart alam-api alam-worker alam-beat
 - [ ] Login works; refresh and logout work; audit entry written.
 - [ ] Dashboard loads; existing nodes show status.
 - [ ] A read-only playbook (`system_info.yml`) succeeds on one lab node.
+- [ ] `alam-terminal` health is ready; an authorized user can open and close a terminal WebSocket session to a verified lab node, and an unauthenticated/invalid ticket is rejected.
 - [ ] Worker and beat heartbeats visible / logs clean of errors.
 - [ ] `alam-worker` consumed the task (queue not backing up).
 - [ ] Scheduled health checks running (after M6).

@@ -1,12 +1,14 @@
 # DEVELOPMENT ROADMAP — ALAM
 
-> **Status:** Planned plan of work. Every milestone below is **not started** unless stated. Current repository state: documentation only (see `PROJECT_AUDIT.md`).
+> **M1 in progress.** See the [tracker](../dev-task.md). M2–M7 remain planned.
 > This roadmap refines the phases in `README.md:355-405` into 7 engineering milestones with acceptance criteria. Task-level breakdown: `DEVELOPMENT_PLAN.md`.
 > **Module mapping (2026-12-27):** milestones are unchanged; this roadmap now maps delivery work to the seven established ALAM modules (MOD-1..MOD-7). See `FEATURE_MATRIX.md` for feature status and `MODULE_ARCHITECTURE.md` for module boundaries.
 
 **Complexity scale:** S ≈ 1–3 days · M ≈ 1–2 weeks · L ≈ 2–4 weeks · XL ≈ 4+ weeks (one developer, part-time estimates; adjust to team size).
 
 ---
+
+[Lab prototype](PROTOTYPE.md) exercises selected M1–M4 tasks before D-01 release acceptance.
 
 ## Roadmap at a glance
 
@@ -16,10 +18,10 @@
 | M2 | Authentication & Administration | **P0 — Critical** | L | M1 | RBAC + audit log working with tests |
 | M3 | Linux Server Management | **P0 — Critical** | L | M2 | Register node, verify SSH, collect facts |
 | M4 | Ansible Automation | **P0 — Critical** | XL | M3 | Run registered playbook, full job lifecycle |
-| M5 | Software Installation Automation | P1 — High | L | M4 | 12 catalog playbooks implemented + verified |
-| M6 | Monitoring & Security | P1 — High | L | M4 | Health monitoring, approvals, notifications |
-| M7 | Enterprise Readiness | P2 — Medium | L | M2–M6 | Production deployment, backup/restore drill, release |
-| Post | AI Assistant (future) | P3 — Low | XL | M7 | Proposal-only assistant with approval |
+| M5 | Playbooks and Browser Terminal | P0 — Critical | L | M4 | 12 catalog playbooks + D-01 browser terminal implemented and verified |
+| M6 | Monitoring & Security | P0 — Critical | L | M4 | Health monitoring, approvals, notifications |
+| M7 | Enterprise Readiness | P0 — Critical | L | M2–M6 | Installer, production deployment, backup/restore drill, `v0.1.0` release |
+| Post | Server operations and AI Assistant | Product priorities below | Unestimated | M7 | Acceptance checks for each OPS item |
 
 ```mermaid
 flowchart LR
@@ -30,7 +32,7 @@ flowchart LR
     M4 --> M6["M6 Monitoring & Security"]
     M5 --> M7["M7 Enterprise Readiness"]
     M6 --> M7
-    M7 -.-> AI["AI Assistant (future)"]
+    M7 -.-> OPS["Server operations backlog and future AI Assistant"]
 ```
 
 ---
@@ -43,7 +45,7 @@ The seven product modules are fixed names from the ALAM vision and are used acro
 |---|---|---|---|
 | Centralized Linux Server Management (Node Manager) | MOD-1 | M2 (prereq.) → M3 → M4 | User model/auth prereq.; node/group/credential/snapshot models, SSH probe, target resolution, `system_info`/`disk_report` facts; delete guard for active jobs |
 | Ansible Automation Engine | MOD-2 | M1 → M4; M6 hook | Celery/worker skeleton; playbook registry, runner, job state machine, logs, cancellable execution; approval state hook in M6 |
-| Application Installation Manager | MOD-3 | M4 → M5 | `install_git` as first E2E playbook in M4; `install_lamp`, `install_nginx`, `install_docker`, remaining installation playbooks in M5 |
+| Application Installation Manager | MOD-3 | M4 → M5 | `install_git` as first E2E installation playbook in M4; `install_lamp`, `install_nginx`, `install_docker`, remaining installation playbooks in M5 |
 | Server Monitoring | MOD-4 | M3 → M6 | On-demand inventory/metrics summary and dashboard M3; health checks, Prometheus/Grafana, notifications, security dashboards M6 |
 | Configuration Management | MOD-5 | M5; M6+ (PLANNED) | `update_system`, `security_update`, `create_user`, `disable_user`, `configure_ssh`, `server_backup`; scheduled automation UI remains PLANNED |
 | Security & Audit Management | MOD-6 | M1–M4, M6, M7 | CI security gates; auth/RBAC/MFA, audit writer, default-deny enforcement; approval workflow and hardening; final checklist sign-off |
@@ -53,7 +55,7 @@ The seven product modules are fixed names from the ALAM vision and are used acro
 
 ## Milestone 1 — Project Foundation
 
-**Status:** Not started · **Priority:** P0 · **Complexity:** M
+**Status:** In progress · **Priority:** P0 · **Complexity:** M
 **Modules:** All modules — foundation (MOD-2 automation/worker skeleton; MOD-6 auth/audit foundations and security gates; MOD-1/3/4/5/7 directory and contract placeholders)
 
 ### Objectives
@@ -186,7 +188,7 @@ M2 (auth/RBAC/audit), M1 (Celery/worker, DB).
 2. Credential encryption service + rotation + management command for master-key re-encryption.
 3. Serializers/views for nodes/groups with RBAC and never-serialized private key.
 4. Connectivity probe task + API endpoint + status updates.
-5. Host-key fingerprint flow (operator confirms fingerprint; stored; used in probe and later runner).
+5. Host-key fingerprint flow (Admin independently confirms fingerprint and pins full public key per D-11).
 6. Targets resolution service (node ids ∪ group ids, exclude disabled, dedupe) with tests.
 7. `system_info.yml` + `disk_report.yml` playbooks; collect-info task storing snapshot.
 8. Dashboard summary endpoint (counts, status, recent jobs placeholder, latest metrics).
@@ -248,7 +250,7 @@ M3 (nodes, credentials, targets), M1 (Celery).
 8. Audit events `job.created/started/finished/failed/cancelled`.
 9. Frontend pages/components + polling; log viewer text-only.
 10. Tests: state machine, double-claim, cancel, timeout, path traversal (SEC-T08), params (T10), limit (T11), redaction, log XSS (T13).
-11. First real playbook `install_git.yml` as end-to-end lab validation.
+11. First installation playbook `install_git.yml` as end-to-end lab validation.
 
 ### Acceptance criteria
 - [ ] Admin syncs catalog; new playbooks are disabled until enabled; path traversal impossible (tests).
@@ -266,28 +268,31 @@ Unit+integration for registry, schema, inventory, task, reconciler, API; SEC-T08
 
 ---
 
-## Milestone 5 — Software Installation Automation
+## Milestone 5 — Playbooks and Browser Terminal
 
-**Status:** Not started · **Priority:** P1 · **Complexity:** L
-**Modules:** MOD-3 Application Installation Manager + MOD-5 Configuration Management (primary); MOD-2 runner/catalog; MOD-1/MOD-4 finalize read-only playbooks
+**Status:** Not started · **Priority:** P0 · **Complexity:** L
+**Modules:** MOD-3 Application Installation Manager + MOD-5 Configuration Management + MOD-1 browser terminal (primary); MOD-2 runner/catalog; MOD-1/MOD-4 finalize read-only playbooks
 
 ### Objectives
-Implement the 12 playbooks promised in `README.md:51-64`, with parameter contracts, risk levels, and verified idempotency on supported distros.
+Implement the 12 playbooks promised in `README.md:51-64`, with parameter contracts, risk levels, and verified idempotency on supported distros. Deliver the D-01/D-02 browser terminal over SSH/PTY and finalize the `NodeSnapshot` data shown on node detail.
 
 ### Features
 - Playbooks: `install_lamp.yml`, `install_nginx.yml`, `install_docker.yml`, `update_system.yml`, `security_update.yml`, `create_user.yml`, `disable_user.yml`, `configure_ssh.yml`, `install_git.yml`, `server_backup.yml`, `disk_report.yml`, `system_info.yml`.
 - Shared roles (`common` etc.) as needed.
 - Risk-level metadata + parameter schemas registered in catalog.
-- Optional approval requirement for high/critical risk wired later in M6.
+- High/critical ALAM submissions disabled until mandatory M6 approval is available (playbook jobs only; terminal sessions are not approval-gated).
 - Playbook docs (each playbook: purpose, params, supported OS, safety notes, example).
+- Browser terminal: `alam-terminal` Channels/Daphne service with in-process `asyncssh`; REST ticket creation; WebSocket first-frame auth; `TerminalPolicy`/`TerminalSession`/`TerminalSessionEvent`; RBAC, recent MFA step-up, verified host key, idle/max limits, policy restrictions, reconnect, redacted summaries and audit.
+- Node detail uses the latest `NodeSnapshot` for CPU, load, RAM, disk, uptime, OS/kernel, network, process count, and services (no `NodeMetric` table).
 
 ### Technical requirements
 - FQCN modules, `become` only where needed, OS-family branching, idempotent tasks, `no_log` on secret tasks, no `curl | bash`, no shell interpolation.
 - `ansible-lint` + `yamllint` clean; syntax check in CI.
 - Lab verification on Ubuntu 24.04 and Rocky/AlmaLinux 9.
+- Terminal follows D-02/D-03/D-07/D-08: unprivileged ASGI service, no credentials in the browser, no ticket in URLs/logs, no trust-on-first-use, restrictive-only node/role policy, raw transcript capture disabled by default with 30-day metadata/redacted-event retention.
 
 ### Dependencies
-M4 (execution pipeline), M3 (nodes).
+M4 (execution pipeline), M3 (nodes, including host-key verification), M2 (auth/RBAC/MFA).
 
 ### Development tasks
 1. Author playbooks per catalog; add roles/vars; parameter schemas.
@@ -296,23 +301,27 @@ M4 (execution pipeline), M3 (nodes).
 4. Lab verification matrix; record idempotency results.
 5. Per-playbook documentation in `docs/playbooks/` (planned path) or `ANSIBLE_AUTOMATION.md` addendum.
 6. Register/enable through catalog sync in lab; verify risk levels.
+7. Implement terminal models/migrations, `asyncssh` bridge, REST tickets, WebSocket authorization, policy enforcement, UI, redaction, and session timeout/reconnect tests.
 
 ### Acceptance criteria
 - [ ] All 12 playbooks exist, lint-clean, syntax-check clean, and are registered via catalog sync.
-- [ ] `install_lamp`, `install_nginx`, `install_docker`, `update_system`, `install_git`, `system_info`, `disk_report` verified on Ubuntu 24.04 lab VM via ALAM job pipeline; at least `install_nginx`, `install_docker`, `install_git` also on Rocky/AlmaLinux 9.
+- [ ] Verify `install_lamp` in the isolated M5 lab and confirm ALAM blocks gated jobs until M6.
+- [ ] `install_nginx`, `install_docker`, `update_system`, `install_git`, `system_info`, `disk_report` verified on Ubuntu 24.04 lab VM via ALAM job pipeline; at least `install_nginx`, `install_docker`, `install_git` also on Rocky/AlmaLinux 9.
 - [ ] Second run of each verified playbook reports `changed=0` (idempotent).
 - [ ] `configure_ssh.yml` fails safe (never disables current access without explicit confirm param) and is marked `critical` risk.
 - [ ] `create_user`/`disable_user` param validation rejects invalid usernames.
 - [ ] No playbook uses `shell`/`command` with untrusted interpolation or `curl | bash`.
+- [ ] Authorized browser terminal opens to a host-key-verified node over the `alam-terminal` WebSocket; Viewer and unprivileged Operator are rejected; MFA step-up and node-policy denial paths are tested.
+- [ ] Idle/maximum timeouts, resize, close, reconnect, and redacted session events are verified; raw output is not stored by default and cleanup removes events after 30 days.
 
 ### Testing requirements
-Lint/syntax CI; lab verification matrix; idempotency checks; param validation tests; security review checklist signed per playbook.
+Lint/syntax CI; lab verification matrix; idempotency checks; param validation tests; security review checklist signed per playbook. Terminal: auth/ticket replay/host-key/policy/timeout/redaction tests from `TESTING_STRATEGY.md` (SEC-T15–T20) plus an E2E browser session on a disposable lab VM.
 
 ---
 
 ## Milestone 6 — Monitoring and Security
 
-**Status:** Not started · **Priority:** P1 · **Complexity:** L
+**Status:** Not started · **Priority:** P0 · **Complexity:** L
 **Modules:** MOD-4 Server Monitoring + MOD-6 Security & Audit Management (approval/MFA/headers) (primary); MOD-2 approval state hook
 
 ### Objectives
@@ -349,6 +358,7 @@ M4 (jobs, beat, runner), M3 (nodes), M2 (auth, RBAC, audit).
 ### Acceptance criteria
 - [ ] Node offline/online transitions detected and audited once; dashboard updates.
 - [ ] `/metrics` requires auth or is network-restricted; Prometheus scrapes it; at least one Grafana dashboard imports cleanly.
+- [ ] Verify `install_lamp` end to end on Ubuntu 24.04 through ALAM with independent approval.
 - [ ] High/critical playbook jobs go to `pending_approval`; creator cannot approve own job; approval → queued; rejection terminal; audited.
 - [ ] Notifications appear for job failure and approval request.
 - [ ] Admin without MFA is forced to enroll (policy flag on); CSP/HSTS verified by header check.
@@ -361,41 +371,43 @@ Unit/API tests for approval and notifications; metrics endpoint permission test;
 
 ## Milestone 7 — Enterprise Readiness
 
-**Status:** Not started · **Priority:** P2 · **Complexity:** L
-**Modules:** All modules — deployment/operations; MOD-7 multi-server scale validation; MOD-6 final security sign-off
+**Status:** Not started · **Priority:** P0 · **Complexity:** L
+**Modules:** All modules — installer/deployment/operations; MOD-7 multi-server scale validation; MOD-6 final security sign-off
 
 ### Objectives
-Make ALAM deployable, operable, recoverable, and releasable.
+Make ALAM deployable through `run.sh`, operable, recoverable, and releasable as `v0.1.0` after all M1–M7 milestones; complete the D-01 first-use flow.
 
 ### Features
-- Production deployment artifacts: Nginx site config (TLS, headers, static SPA), systemd units (api/gunicorn, worker, beat) with sandboxing, logrotate, optional Docker Compose.
-- Release/versioning process (SemVer, CHANGELOG, tags), deployment runbook, rollback.
+- One-command `run.sh` installer (install/upgrade/repair/status/uninstall, interactive/unattended, idempotent), automatic HTTPS selection, generated secrets and one-time admin credential.
+- Production deployment artifacts: Nginx site config (TLS, headers, static SPA, terminal WebSocket route), systemd units (`alam-api`/gunicorn, `alam-terminal`/Daphne, worker, beat) with sandboxing, logrotate, optional Docker Compose.
+- Release/versioning process (SemVer, CHANGELOG, tags), deployment runbook, rollback, and `v0.1.0` release after M1–M7.
 - Backup script/timer + restore drill executed and recorded; Ops docs validated.
 - Performance pass: query indexes verified, pagination, caching where measured (Redis), worker concurrency documented.
 - Multi-user/multi-server scale validation (e.g., 3 workers, 20 nodes simulated list/100 jobs load test).
 - Finalize SECURITY.md, CONTRIBUTING.md, CODEOWNERS, issue/PR templates (LICENSE and CLA are already present).
 
 ### Technical requirements
-- systemd units with `User=`, `ProtectSystem=strict`/`NoNewPrivileges` where compatible, `EnvironmentFile=/etc/alam/alam.env`.
-- gunicorn binding unix socket; Nginx `proxy_pass`; TLS via certbot or provided certs.
-- Release tag + changelog per release; upgrade/rollback procedure.
+- systemd units with `User=`, `ProtectSystem=strict`/`NoNewPrivileges` where compatible, `EnvironmentFile=/etc/alam/alam.env`; env file `/etc/alam/alam.env` is `root:alam` 0640 and `/etc/alam` is 0750. The one-time admin password is never persisted there.
+- gunicorn `alam-api` binds an internal socket; Daphne `alam-terminal` binds loopback only; Nginx proxies `/api/`, static SPA, and the terminal WebSocket route. `run.sh` uses Let's Encrypt when domain+email are provided and a self-signed certificate otherwise.
+- Release tag + changelog per release; `v0.1.0` only after all M1–M7 gate; upgrade/rollback procedure.
 - Backup timer + offsite copy instructions validated.
 
 ### Dependencies
 M2–M6.
 
 ### Development tasks
-1. Write deployment templates in `deployment/nginx/`, `deployment/systemd/`, `deployment/docker/`.
+1. Write `run.sh` + modular shell library and deployment templates in `deployment/nginx/`, `deployment/systemd/`, `deployment/docker/`; implement idempotent install/upgrade/repair/status/uninstall, `--unattended`, root boundary, automatic TLS, secret generation, and one-time admin output.
 2. Write install/upgrade/rollback runbooks and validate on fresh Ubuntu 24.04 VM.
 3. Backup script + systemd timer; execute restore drill; record RTO/RPO.
 4. Load/perf test: seed 20 nodes / 100 jobs; measure list endpoints; fix N+1s (assert query counts in tests where useful).
-5. Release checklist + tag `v0.1.0` (or as decided); update CHANGELOG.
+5. Release checklist + tag `v0.1.0` after all M1–M7 acceptance criteria and D-01 first-use flow pass; update CHANGELOG.
 6. Community files: SECURITY.md, root CONTRIBUTING pointer, CODEOWNERS, templates (LICENSE and CLA already present).
 7. Final security checklist sign-off; dependency audit clean/no high+critical unmitigated.
 8. Update all docs: remove "Not Yet Verified" only where verified; status labels accurate.
 
 ### Acceptance criteria
-- [ ] Fresh Ubuntu 24.04 VM → deployed from `RELEASE_AND_DEPLOYMENT.md` in < 60 min; HTTPS works; services survive reboot.
+- [ ] Fresh Ubuntu 24.04 VM → `sudo ./run.sh --unattended` installs in < 60 min; HTTPS works; `alam-api`, `alam-terminal`, worker, and beat survive reboot; rerun is idempotent and preserves secrets/admin.
+- [ ] The D-01 MVP flow (login → register/host-key-verify node → node facts → browser terminal → allow-listed playbook/logs) passes on that installation, and uninstall preserves data unless `--purge-data` is explicit.
 - [ ] Backup runs via timer; restore drill completed and documented with measured time.
 - [ ] Rollback to previous release tested.
 - [ ] List/dashboard endpoints have no N+1 (asserted or measured); 100-job history loads fast.
@@ -409,11 +421,19 @@ Fresh-VM deployment verification; restore drill; rollback test; E2E Playwright s
 
 ## Post-Milestone — Future / Explicitly Deferred
 
+The [feature matrix](FEATURE_MATRIX.md#server-operations-priorities) records 10 High and 4 Medium priorities plus the future AI Assistant. Live Terminal remains in M5. The remaining [work items](DEVELOPMENT_PLAN.md#server-operations-backlog) are proposed for delivery after M7. The order below reflects dependencies within each priority.
+
+| Priority | Proposed sequence |
+|---|---|
+| High | Server Bulk Import (CSV), Maintenance Window, Failed Job Retry, Service Manager, Package Manager |
+| High | Scheduled Automation, Backup Manager, Alert Rules, Server Log Viewer |
+| Medium | Server Comparison, Configuration Drift Detection, File Manager, Software Template Builder |
+| Future | AI Assistant for troubleshooting and human-reviewed automation proposals |
+
+
 | Item | Module | Source | When |
 |---|---|---|---|
-| AI natural-language assistant (proposal-only, approval-gated, no shell) | MOD-7 (uses MOD-2/MOD-6) | `README.md:409-428` | Only after M7; must not bypass approval/allow-list |
 | Wazuh integration | MOD-6 / MOD-4 | `README.md:405` | Post-M7 |
-| Scheduled automation UI | MOD-5 (uses MOD-2) | `README.md:398` | M6+ (schedule model exists in outline, PLANNED) |
 | Multi-Master / HA | — | Not in README | Not planned |
 | SSO/SAML | — | Not in README | Not planned |
 

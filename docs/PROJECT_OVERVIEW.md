@@ -81,16 +81,16 @@ ALAM addresses this by making repeatable, reviewed automation the only path to c
 
 ## 7. MVP definition
 
-From `README.md:432-448`:
+See [D-01](DECISION_LOG.md) for release acceptance and the [prototype](PROTOTYPE.md) for the smaller lab goal.
 
-**First Milestone:** *"Successfully register a remote Ubuntu server, select the LAMP Stack Playbook from the ARIBA dashboard, click Execute, and install Apache, MariaDB, and PHP through the backend."*
+LAMP is an optional catalog demonstration.
 
 **MVP:**
 
 A working first-use flow on an Ubuntu 24.04 Master and at least one managed Linux client:
 
 - `run.sh` installs the platform and prints the dashboard URL and initial administrator credential.
-- The administrator logs in and registers a client with an encrypted SSH credential.
+- The administrator registers the client, confirms its host key independently and provisions distinct automation and restricted terminal credentials.
 - The node detail page shows latest CPU, RAM, disk, uptime, OS, network, and service facts.
 - An authorized administrator/operator opens a browser terminal to the verified client.
 - The administrator runs an allow-listed playbook and sees queued/running/succeeded or failed status with logs.
@@ -98,8 +98,8 @@ A working first-use flow on an Ubuntu 24.04 Master and at least one managed Linu
 
 MVP acceptance checklist (Planned):
 
-- [ ] One Master Node (Ubuntu Server 24.04 LTS) running backend, ASGI/API process, worker, database, Redis, and dashboard.
-- [ ] `run.sh` completes on a fresh lab VM and prints a usable HTTPS or lab URL.
+- [ ] One Master Node (Ubuntu Server 24.04 LTS) running WSGI API, ASGI terminal service, worker, database, Redis, and dashboard.
+- [ ] `sudo ./run.sh` completes on a fresh lab VM and prints a usable HTTPS URL.
 - [ ] Administrator can log in with MFA where required and a role that permits execution.
 - [ ] Administrator registers one Ubuntu client and passes host-key/SSH/Python/sudo checks.
 - [ ] Node detail refresh returns latest CPU, RAM, disk, uptime, OS, and network facts.
@@ -112,6 +112,8 @@ MVP acceptance checklist (Planned):
 ---
 
 ## 8. Scope boundaries by capability area
+
+The table covers initial delivery. The [server operations priorities](FEATURE_MATRIX.md#server-operations-priorities) include the M5 Live Terminal and proposed extensions after M7. These include CSV onboarding, client log viewing, controlled file management and reusable installation templates based on registered playbooks.
 
 | Area | In scope (planned) | Out of scope |
 |---|---|---|

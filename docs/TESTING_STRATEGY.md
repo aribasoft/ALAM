@@ -1,6 +1,6 @@
 # TESTING STRATEGY — ALAM
 
-> **Status:** Planned. There are **zero tests** in the repository today (no `tests/` directory, no test config). This document defines the test strategy and tooling to be introduced from Milestone 1 onward.
+> M1 includes [backend tests](../backend/tests/test_platform.py), [frontend tests](../frontend/src/App.test.tsx) and a [worker check](../tests/worker-smoke.sh). Later test tiers remain planned.
 
 ---
 
@@ -103,13 +103,18 @@ flowchart TB
 | SEC-T12 | Host-key fingerprint mismatch blocks connection and audits |
 | SEC-T13 | Log viewer output is escaped/text-rendered (no stored XSS via job output) |
 | SEC-T14 | Secret scanner in CI flags a committed test secret and fails the build |
+| SEC-T15 | D-11 rejects stale candidate IDs and key mismatch before client authentication. Rotation invalidates old sessions and jobs. |
+| SEC-T16 | Deny automation identity reuse, missing terminal grants, cross-user input and stale MFA. Check expiry at 301 seconds. |
+| SEC-T17 | Deny wrong Origin, replay, expired and wrong-session tickets. Concurrent redemption opens at most one PTY. Verify logout and idle closure. |
+| SEC-T18 | Fail gated submission with no independent Admin. Deny self-approval. Race approve/reject and verify one decision and at most one enqueue. |
+| SEC-T19 | Change a reviewed playbook, credential or endpoint before claim. Verify audited failure and no execution. Group additions cannot expand targets. |
 
 ---
 
 ## 6. CI gates (planned, M1)
 
 ```yaml
-# Target CI stages (GitHub Actions — file does not exist yet)
+# CI stages and future extensions
 # 1. lint-backend      ruff check / ruff format --check / mypy
 # 2. test-backend      pytest with PostgreSQL + Redis services; coverage report
 # 3. migrations-check  makemigrations --check --dry-run
@@ -148,23 +153,23 @@ flowchart TB
 
 ---
 
-## 9. Running tests (target commands)
+## 9. Running tests
 
-```bash
-# Backend (once M1 exists)
-cd backend
-pytest --cov=.
+Follow [local verification](DEVELOPMENT_SETUP.md#6-verification) with dedicated PostgreSQL and Redis services. Playbook linting and lab checks start with playbook development.
 
-# Frontend (once M1 exists)
-cd frontend
-npm test
-npm run lint
-npm run typecheck
+## API contract checks
 
-# Playbooks (once ansible/ exists)
-ansible-lint ansible/
-yamllint ansible/
-ansible-playbook --syntax-check ansible/playbooks/*.yml
+These offline checks validate the planning artifacts. Use Python with PyYAML, openapi-spec-validator and jsonschema. Supply a local copy of the [Postman collection 2.1 schema](https://schema.getpostman.com/json/collection/v2.1.0/collection.json) as the final argument to also validate its file format.
+
+```sh
+python docs/tools/render_api.py --check
+python docs/tools/check_api.py
+python docs/tools/check_api.py /path/to/postman-collection-2.1.schema.json
 ```
 
-> **Not Yet Verified:** none of these commands run today because the corresponding projects/files do not exist. Update this section when M1 lands.
+For every implementation milestone, compare generated routes, statuses, grants and payloads with the implemented subset. Exercise the following once runtime services exist.
+
+- Submit the same job twice concurrently and repeat after a simulated lost response. Verify one dispatch, one persisted request and a conflict for changed input.
+- Verify cookie rotation, CSRF rejection, cross-node denials, throttling and Retry-After. Scan audit and logs for submitted secret markers.
+- Run SEC-T15 through SEC-T19, including one-use terminal tickets. Test sequence gaps and revoked access before enabling job streams.
+- For OPS features verify that the shortcut, scheduled and direct job paths enforce the same trust, maintenance and approval policies. Confirm future routes stay disabled until explicitly released.

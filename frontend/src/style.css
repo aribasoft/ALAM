@@ -1,0 +1,10 @@
+@import "tailwindcss" source(none);
+@source "./**/*.tsx";
+body {
+  background: #f5f7fa;
+  color: #142337;
+  font-family: Inter, system-ui, sans-serif;
+}
+button:enabled {
+  cursor: pointer;
+}

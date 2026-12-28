@@ -48,7 +48,7 @@
 
 - [ ] SSH private keys/passwords encrypted at rest (AES-GCM envelope, `ALAM_MASTER_KEY`); ciphertext only in DB.
 - [ ] Credentials write-only through API; never returned in serializers, logs, errors, or audit metadata — SEC-T01/T02.
-- [ ] Host-key verification enabled (`StrictHostKeyChecking=yes`) with per-node verified fingerprint; mismatch blocks and audits — SEC-T12.
+- [ ] Host-key verification enabled (`StrictHostKeyChecking=yes`) with per-node verified public host key per D-11; mismatch blocks and audits — SEC-T12.
 - [ ] Playbook runner never disables host-key checking; `ALAM_ALLOW_HOST_KEY_MISMATCH` default false and documented as lab-only.
 - [ ] Run as unprivileged OS user; no cluster-wide sudo beyond explicit per-playbook `become`.
 - [ ] Credentials removed from temp dirs after job; temp dirs `0700`.
@@ -93,7 +93,7 @@
 
 - [ ] OS hardened: non-root sudo user, SSH keys only, password auth disabled, firewall default deny, unattended upgrades, time sync.
 - [ ] Services run as dedicated unprivileged user with systemd sandboxing flags where compatible.
-- [ ] `/etc/alam/alam.env` is `600`, owned by service user; secrets not in unit files or repo.
+- [ ] `/etc/alam/alam.env` is `0640`, owned `root:alam`; `/etc/alam` is `0750`; secrets not in unit files or repo; the initial admin password is not persisted there.
 - [ ] Nginx terminates TLS with valid cert, redirects HTTP→HTTPS, sets security headers, limits body size.
 - [ ] Metrics endpoint restricted (auth or network allow-list).
 - [ ] Prometheus/Grafana optional components secured and not publicly exposed.

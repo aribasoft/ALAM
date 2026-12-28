@@ -241,5 +241,5 @@ flowchart LR
 
 - **Module names are fixed:** the seven names in `FEATURE_MATRIX.md` are the established product modules; this document defines boundaries for them and does not rename, split, or add modules.
 - **No new architecture:** the Django app layout, trust boundaries, job state machine, and data entities are those already defined in `SYSTEM_ARCHITECTURE.md`, `DATABASE_DESIGN.md`, `ANSIBLE_AUTOMATION.md`, and `LINUX_SERVER_MANAGEMENT.md`.
-- **Open items** (see `FEATURE_MATRIX.md` §6): LAMP MVP vs M5 placement, approval timing (M6), Schedule model timing (M6+/PLANNED), optional Prometheus/Grafana, and Post-M7 AI/Wazuh boundaries.
+- **Scope** follows D-01 and D-13. LAMP is an optional catalog demo. Gated submissions require M6 approval. See the [operations backlog](DEVELOPMENT_PLAN.md#server-operations-backlog).
 - **Status:** all seven modules are **DOCUMENTED / NOT IMPLEMENTED**; future items are **PLANNED**; all behaviors are **NOT VERIFIED**.

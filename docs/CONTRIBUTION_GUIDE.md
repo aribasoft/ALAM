@@ -108,7 +108,7 @@ PR reviews: at least one approving review from a maintainer; security-sensitive 
 
 ## 5. Security contributions
 
-- **Do not** open a public issue for vulnerabilities. The repository currently has no `SECURITY.md`; until the maintainer publishes a private reporting channel, contact the maintainer directly and privately.
+- Report vulnerabilities privately using [SECURITY.md](../SECURITY.md).
 - Never commit test secrets that match real patterns; use CI secret scanner exceptions only via documented, reviewed config.
 - Never include private keys or server credentials in fixtures — use generated ephemeral test keys clearly marked as test-only.
 - A fix for a security issue should include a regression test where feasible.

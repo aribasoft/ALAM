@@ -1,0 +1,56 @@
+name: ALAM
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - run: ../scripts/init-dev && ../scripts/dev-services up -d --wait
+      - run: uv sync --locked
+      - run: uv run ruff check . && uv run ruff format --check . && uv run mypy .
+      - run: |
+          uv run python manage.py check
+          uv run python manage.py makemigrations --check --dry-run
+          uv run python manage.py migrate --noinput
+          uv run python manage.py spectacular --validate --fail-on-warn > /dev/null
+          uv run python ../docs/tools/render_api.py --check
+          uv run python ../docs/tools/check_api.py
+      - run: uv run pytest --cov=api --cov=config --cov=authentication --cov-fail-under=80
+      - run: ../tests/worker-smoke.sh
+      - run: |
+          uv export --locked --no-dev --no-emit-project --no-hashes -o /tmp/runtime.txt
+          uvx pip-audit --no-deps --disable-pip -r /tmp/runtime.txt
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run lint && npm run typecheck && npm test && npm run build
+      - run: npm audit --audit-level=high
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - run: go install github.com/zricethezav/gitleaks/v8@v8.24.3
+      - run: gitleaks git --redact --no-banner .

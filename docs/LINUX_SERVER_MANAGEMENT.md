@@ -20,10 +20,10 @@ See `DATABASE_DESIGN.md` for columns. A **Node** is a registered Linux server wi
 | Identity | `name` (unique label), `hostname` (FQDN or short name) | `name` 1–100 chars, unique; `hostname` valid DNS label(s), no whitespace/newlines |
 | Network | `ip_address` (IPv4/IPv6), `ssh_port` (default 22) | Valid IP; port 1–65535 |
 | OS | `os_family` (`debian`/`rhel`/`unknown`), `os_distribution`, `os_version` | Filled by inventory collection; user can pre-set `os_family` |
-| Access | `ssh_user`, `credential` (FK to `SshCredential`, encrypted) | `ssh_user` POSIX username regex `^[a-z_][a-z0-9_-]*$` |
+| Access | Automation `ssh_user` and purpose-specific encrypted credentials per D-11 | `ssh_user` POSIX username regex `^[a-z_][a-z0-9_-]*$` |
 | State | `status` (`unknown`/`online`/`offline`/`unreachable`), `last_seen_at`, `last_error` | Set by health/connection checks |
 | Organization | `group` (FK `NodeGroup`, nullable), `tags` (list), `enabled` (bool) | |
-| Host key | `ssh_host_key_fingerprint` | Recorded at registration/verification; mismatch → block |
+| Host key | `host_key_status` and verified `HostKeyRevision` history | Recorded at registration/verification; mismatch → block |
 
 **Inventory safety (critical):** all fields that flow into Ansible inventory must be validated server-side against strict patterns. Newlines, spaces, `=` and `#` are rejected in identifiers to prevent inventory injection.
 
@@ -39,11 +39,11 @@ See `DATABASE_DESIGN.md` for columns. A **Node** is a registered Linux server wi
 
 ### 3.2 Host-key verification (planned, mandatory)
 
-1. On first registration (or "verify host key" action), Master fetches the host's public key fingerprint via `ssh-keyscan`/SSH handshake in the worker and presents it to the operator for confirmation, or the operator pastes it.
-2. Stored fingerprint is used for every later connection with `StrictHostKeyChecking=yes` and a generated `known_hosts` entry per job.
+1. Collect the full host public key without authenticating. An Admin compares its fingerprint against an independent console or provisioning record and confirms the matching candidate.
+2. Pin the verified algorithm and public key to the endpoint and port. Generate per-job `known_hosts` from this record and use `StrictHostKeyChecking=yes`.
 3. On mismatch: connection is refused, node marked `unreachable`, and an audit event + dashboard alert is raised.
 
-> **Status:** Planned. The exact mechanism (API confirmation flow vs. trust-on-first-use with explicit approval) is an open decision for M3; default is **explicit confirmation**, never silent TOFU.
+> See D-11 in [Decision Log](DECISION_LOG.md) for rotation and separate terminal credentials.
 
 ### 3.3 Connection test flow
 
@@ -55,7 +55,7 @@ sequenceDiagram
     participant N as Node
     O->>API: POST /api/v1/nodes/{id}/test-connection/
     API->>W: enqueue probe (timeout ALAM_SSH_CONNECT_TIMEOUT)
-    W->>N: TCP connect + SSH auth + host key check
+    W->>N: TCP connect + host key check + SSH auth
     N-->>W: banner, fingerprint, auth result
     W->>API: update node status, last_error, last_seen_at
     API-->>O: result {status, latency_ms, error?}
@@ -64,8 +64,8 @@ sequenceDiagram
 Checks performed by the probe:
 
 1. TCP reachability on `ssh_port`.
-2. SSH authentication with the stored key and `ssh_user`.
-3. Host-key fingerprint match.
+2. Verify the pinned host key.
+3. Authenticate with the scoped automation credential.
 4. `python3 --version` present (Ansible requirement) — optional warning.
 5. Sudo availability check (e.g., `sudo -n true`) — warning if passwordless sudo unavailable.
 

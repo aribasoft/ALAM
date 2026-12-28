@@ -1,13 +1,13 @@
 # ALAM — Documentation Index
 
 > **ARIBA Linux Automation Manager (ALAM)** — Centralized Linux server management and Ansible automation platform.
-> Maintainer documentation system. Last updated: 2026-12-27.
+> Maintainer documentation system. Last updated: 2026-12-28.
 
 ---
 
 ## Read this first
 
-ALAM is currently at the **Idea & Architecture Planning** stage. The repository contains documentation only; **no backend, frontend, or Ansible code exists yet**. Every document in this folder uses explicit status labels so you can tell design from reality.
+M1 is in progress. See the [setup](DEVELOPMENT_SETUP.md) for the running local stack and the [tracker](../dev-task.md) for verification. The offline dashboard preview still uses simulated data.
 
 ### Status legend
 
@@ -21,9 +21,13 @@ ALAM is currently at the **Idea & Architecture Planning** stage. The repository 
 
 > **Legacy labels:** older documents use `Implemented`, `Partially Implemented`, `Planned`, and `Not Yet Verified`. They map to the canonical labels above as: Implemented → IMPLEMENTED; Partially Implemented → PARTIALLY IMPLEMENTED; Planned → DOCUMENTED / NOT IMPLEMENTED (or PLANNED when only a roadmap/future item exists); Not Yet Verified → NOT VERIFIED. `FEATURE_MATRIX.md` and `MODULE_ARCHITECTURE.md` use the canonical labels.
 >
-> **Do not treat a documented design as an API contract.** Proposed endpoints, environment variables, database tables, and commands in this documentation are design baselines for upcoming milestones. They will be marked **IMPLEMENTED** only after code and tests land.
+> **The API draft describes planned behavior.** Proposed endpoints, environment variables, database tables, and commands in this documentation are design baselines for upcoming milestones. They will be marked **IMPLEMENTED** only after code and tests land.
 
 ---
+
+## Design preview
+
+Open the offline [Dashboard and Server Details preview](ALAM.html) in a browser. See the [prototype scope and acceptance checks](PROTOTYPE.md) for the planned single-client lab build. The preview uses simulated data.
 
 ## Start here by role
 
@@ -67,9 +71,17 @@ ALAM is currently at the **Idea & Architecture Planning** stage. The repository 
 
 | Document | Purpose | Status of content |
 |---|---|---|
+| [`DASHBOARD.md`](DASHBOARD.md) | Dashboard and Server Details layout, API mapping, access and acceptance checks | Planned |
 | [`LINUX_SERVER_MANAGEMENT.md`](LINUX_SERVER_MANAGEMENT.md) | Node registration, SSH connectivity, inventory, metrics, services | Planned |
 | [`ANSIBLE_AUTOMATION.md`](ANSIBLE_AUTOMATION.md) | Playbook registry, execution lifecycle, runner integration, safety rules | Planned |
 | [`API_DOCUMENTATION.md`](API_DOCUMENTATION.md) | Proposed REST API contract (v1) | Planned |
+| [`OPENAPI.yaml`](OPENAPI.yaml) | OpenAPI 3.1 draft with examples | Design only |
+| [`POSTMAN_COLLECTION.json`](POSTMAN_COLLECTION.json) | Importable Postman v2.1 requests | Design only |
+| [`API_ENDPOINT_MATRIX.md`](API_ENDPOINT_MATRIX.md) | REST paths, stages, payloads and status codes | Design only |
+| [`API_PERMISSION_MATRIX.md`](API_PERMISSION_MATRIX.md) | Default grants and role restrictions by operation | Design only |
+| [`API_ERROR_CODES.md`](API_ERROR_CODES.md) | Error meanings and retry guidance | Design only |
+| [`API_SECURITY.md`](API_SECURITY.md) | CSRF, idempotency, limits and service integrations | Design only |
+| [`WEBSOCKET_EVENTS.md`](WEBSOCKET_EVENTS.md) | Terminal and job stream protocol | Design only |
 | [`DATABASE_DESIGN.md`](DATABASE_DESIGN.md) | Proposed data model and relationships | Planned |
 | [`AUTHENTICATION_AND_RBAC.md`](AUTHENTICATION_AND_RBAC.md) | Auth flows, token policy, role/permission matrix, MFA | Planned |
 
